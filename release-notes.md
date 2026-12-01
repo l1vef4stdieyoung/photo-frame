@@ -36,8 +36,10 @@
 - "Played before" on Now Playing, with the last songs
 - Search in Settings
 - Hungarian for everything new
+- When Last.fm stops answering (for example because the API key now needs Last.fm Pro), the Music screen and Settings say why instead of showing nothing
 
 **Fixed**
+- The forecast for the next hours starting an hour early (in Hungary and everywhere east of London)
 - The clock freezing, and not turning red, when the night hours started while the clock screen was open
 - The red night clock staying on in the morning after the frame's nightly restart
 - The moving album cover playing unseen behind other screens, which slowed the tablet down

@@ -1397,8 +1397,8 @@ body.noanim #ed *{animation:none!important;transition:none!important}
 #ed .ewr{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) calc(300*var(--u));column-gap:calc(40*var(--u));padding-top:calc(24*var(--u))}
 #ed .ewr-map{position:relative;border:1px solid var(--e-rule);background:var(--e-map);overflow:hidden;min-height:0}
 #ed .ewr-map canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#ed .ewr-map #rrain{filter:grayscale(1) sepia(1) saturate(5) hue-rotate(-38deg) brightness(.95);opacity:.85;mix-blend-mode:multiply}
-body.ed-dark #ed .ewr-map #rrain{mix-blend-mode:screen;filter:grayscale(1) sepia(1) saturate(6) hue-rotate(-38deg) brightness(1.1)}
+#ed .ewr-map #rrain{opacity:.9}
+body.ed-dark #ed .ewr-map #rrain{opacity:.95}
 #ed .ewr-map #rmsg{position:absolute;left:0;right:0;bottom:calc(14*var(--u));text-align:center;font-size:calc(15*var(--et));color:var(--e-muted)}
 #ed .ewr-pin{position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--e-accent);outline:4px solid var(--e-paper)}
 #ed .ewr-pl{position:absolute;left:calc(50% + 18px);top:calc(50% - 11px);font-size:calc(15*var(--et));font-weight:600;text-shadow:0 0 4px var(--e-paper),0 0 8px var(--e-paper)}
@@ -1646,6 +1646,8 @@ body.ed-demo #demobar{bottom:10px}
 #ed .eh-t,#ed .eni-t,#ed .f0 .t,#ed .eca-n{font-variant-numeric:normal}
 #ed .eh-t{font-size:min(calc(272*var(--u)),20vw)}
 @media (orientation:portrait){#ed .eh-cols{flex:none;align-content:start}}
+#ed .ese-ap .eseg{grid-auto-columns:minmax(min-content,1fr)}#ed .ese-ap .eseg button{padding:0 calc(8*var(--u));overflow:visible}
+#ed [hidden]{display:none!important}
 </style>
 </head>
 <body class="idle">
@@ -2525,6 +2527,11 @@ const HU = Object.assign(Object.create(null), {
   "thunderstorms": "zivatar",
   "Clear skies for the next hours.": "A következő órákban derült idő várható.",
   "Your Home screen preview": "A Kezdőlap előnézete",
+  "Last.fm is not answering": "A Last.fm nem válaszol",
+  "Last.fm says": "A Last.fm üzenete",
+  "in {n} day": "{n} nap múlva",
+  "in {n} days": "{n} nap múlva",
+  "today": "ma",
   /* setup */
   "Let’s set up your frame.": "Állítsuk be a képkeretedet.",
   "Four quick steps: location, photos, music and look. Everything can be changed later in Settings.": "Négy gyors lépés: helyszín, fotók, zene és megjelenés. Később mindent módosíthatsz a Beállításokban.",
@@ -3559,7 +3566,10 @@ async function nowPlaying(){
   }
   try{
     const u = `https://ws.audioscrobbler.com/2.0/?method=user.getrecenttracks&user=${encodeURIComponent(cfg.user)}&api_key=${encodeURIComponent(cfg.key)}&limit=1&format=json`;
-    const t = [].concat((await (await fetch(u)).json()).recenttracks.track)[0];
+    const lj = await (await fetch(u)).json();
+    if(lj && lj.error){ window.lfmErr = lj.message || ('Last.fm error ' + lj.error); if(isMusicPlaying){ isMusicPlaying = false; lastActivePlayTime = Date.now(); applyClockLayout(); } setBig({ lbl: 'Last.fm', title: 'Last.fm is not answering', artist: window.lfmErr }); return; }
+    window.lfmErr = '';
+    const t = [].concat(lj.recenttracks.track)[0];
     if(!t){
       if(isMusicPlaying){ isMusicPlaying = false; lastActivePlayTime = Date.now(); clearTimeout(musicPendingTimer); applyClockLayout(); }
       box.hidden = true; started = 0; trk = ''; elapsed(); setBig({ title: tr('No tracks found') }); return;
@@ -3927,7 +3937,7 @@ function getUpcoming24h(){
   if(!wxData || !wxData.hourly) return [];
   const h = wxData.hourly;
   const now = getEffectiveTime();
-  const nowHourIso = new Date(now).toISOString().slice(0, 13);
+  const _d = new Date(now), nowHourIso = _d.getFullYear() + '-' + String(_d.getMonth() + 1).padStart(2, '0') + '-' + String(_d.getDate()).padStart(2, '0') + 'T' + String(_d.getHours()).padStart(2, '0');
   let startIdx = h.time.findIndex(t => t.startsWith(nowHourIso));
   if(startIdx === -1){
     startIdx = 0;
@@ -6131,6 +6141,8 @@ async function radarLoad(){
       c.width = Math.round(W * sc); c.height = Math.round(H * sc);
       const g = c.getContext('2d'); g.setTransform(sc, 0, 0, sc, 0, 0);
       await drawTiles(g, W, H, z, (z, x, y) => `${rad.host}${f.path}/256/${z}/${x}/${y}/2/1_1.png`);
+      /* v47: rain in the page's red, stronger where it rains harder (done once per frame, not with a CSS filter, which Light mode turns off) */
+      if(document.body.classList.contains('ed')){ try { const im = g.getImageData(0, 0, c.width, c.height), p = im.data, A = document.body.classList.contains('ed-dark') ? [229, 83, 60] : [200, 50, 28]; for(let i = 0; i < p.length; i += 4){ if(!p[i + 3]) continue; const l = .3 * p[i] + .59 * p[i + 1] + .11 * p[i + 2]; p[i] = A[0]; p[i + 1] = A[1]; p[i + 2] = A[2]; p[i + 3] = p[i + 3] * (.35 + .65 * Math.min(1, (255 - l) / 190)); } g.putImageData(im, 0, 0); } catch {} }
       f.cv = c;
       if(k === rad.frames.length - 1){ $('#rmsg').textContent = ''; rad.i = k; radarFrame(); }
     }
@@ -8275,7 +8287,7 @@ function rHome(d){
   }
   if(cols.music){
     const t = curT, on = isMusicPlaying && t;
-    put(hp.querySelector('.ec-ti'), on ? t.name : tr('Nothing playing'));
+    put(hp.querySelector('.ec-ti'), on ? t.name : tr(window.lfmErr && cfg.musicSrc !== 'spotify' ? 'Last.fm is not answering' : 'Nothing playing'));
     put(hp.querySelector('.ec-ar'), on ? [t.artist, t.album].filter(Boolean).join(' · ') : '');
     const pr = on ? songProgress() : null, bar = hp.querySelector('[data-c=music] .ebar');
     bar.hidden = !(pr && pr.w >= 0); if(pr && pr.w >= 0) bar.firstChild.style.width = pr.w + '%';
@@ -8309,7 +8321,7 @@ function agendaHtml(d){
 
 /* Music */
 function rMusic(){
-  const mp = pg('music'), t = curT, ly = mp.classList.contains('lyr');
+  const mp = pg('music'), t = window.lfmErr && cfg.musicSrc !== 'spotify' ? null : curT, ly = mp.classList.contains('lyr');
   const lbl = $('#blbl').textContent.trim(), title = (t && t.name) || $('#bti').textContent, artist = (t && t.artist) || $('#bartist').textContent;
   const src = cfg.musicSrc === 'spotify' && spCtl() ? 'Spotify' : cfg.musicSrc === 'spotify' ? 'Spotify' : 'Last.fm';
   const pr = isMusicPlaying ? songProgress() : null;
@@ -8605,6 +8617,7 @@ const ROWS = [
   { s: 'music', t: 'seg', big: 1, label: 'Music source', help: 'None turns Music off everywhere.', opts: [['spotify', 'Spotify'], ['lastfm', 'Last.fm'], ['none', 'None']], get: () => cfg.musicSrc || 'lastfm', set: v => { cfg.musicSrc = v; musicChanged(); } },
   { s: 'music', t: 'in', k: 'user', when: () => (cfg.musicSrc || 'lastfm') === 'lastfm', label: 'Last.fm username', set: v => { cfg.user = v; musicChanged(); } },
   { s: 'music', t: 'in', k: 'key', when: () => (cfg.musicSrc || 'lastfm') === 'lastfm', label: 'Last.fm API key', help: 'A free key comes from last.fm/api/account/create.', set: v => { cfg.key = v; musicChanged(); } },
+  { s: 'music', t: 'info', when: () => (cfg.musicSrc || 'lastfm') === 'lastfm' && !!window.lfmErr, label: 'Last.fm says', val: () => window.lfmErr || '' },
   { s: 'music', t: 'in', k: 'spClient', when: () => cfg.musicSrc === 'spotify', label: 'Spotify Client ID', help: 'Create an app at developer.spotify.com/dashboard, choose “Web API”, and add the address below to it as a Redirect URI.', set: v => { cfg.spClient = v; } },
   { s: 'music', t: 'info', sel: 1, when: () => cfg.musicSrc === 'spotify', label: 'Redirect URI', val: () => app ? 'photoframe://spotify' : STABLE_URL },
   { s: 'music', t: 'act', when: () => cfg.musicSrc === 'spotify', label: 'Spotify', help: 'Play, pause and skip need Spotify Premium.', val: () => window.spStatusText ? tr(spStatusText() || 'Not connected') : '', btn: () => spReadyNow() ? 'Reconnect' : 'Connect', act: () => { $('#spclient').value = cfg.spClient || ''; store(); $('#spconnect').click(); }, btn2: () => spReadyNow() ? 'Disconnect' : '', act2: () => { $('#spdisconnect').click(); } },
