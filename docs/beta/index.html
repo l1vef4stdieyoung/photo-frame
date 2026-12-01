@@ -6,6 +6,8 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#0d0c0b">
 <title>Photo frame</title>
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script>
 /* v44: demo mode. Opening the frame with ?demo shows sample photos (with camera details), a made-up song with lyrics and
    a demo calendar. Settings live in memory only: the visitor's own saved settings and photos are never read or changed. */
@@ -17,7 +19,7 @@
   const cfg = { setup: 1, lang: /^hu\b/i.test(nl) ? 'hu' : 'en', city: { name: 'Budapest, Hungary', lat: 47.4979, lon: 19.0402, cc: 'HU' },
     user: 'demo', key: 'demo', musicSrc: 'lastfm', fm: 15, autoMusic: false, beat: true, live: 60, showExif: true, keepPhotos: false, tilePotd: 'both', potd: true,
     trans: 'random', secs: 10, fade: 2.4, homeBg: 'aurora', themeMatch: true, icalUrl: D + 'demo.ics', seasonal: true, nameDays: true, wxWarn: true, dynViews: false,
-    dimMode: 'off', nightMode: 'off', perf: 'auto', anim: true, edgeSwipe: true, tempU: us ? 'f' : 'c', windU: us ? 'mph' : 'kmh', hour12: us ? 1 : 0, face: 0 };
+    dimMode: 'off', nightMode: 'off', perf: 'auto', ed: 1, showPhotos: true, appearance: 'auto', anim: true, edgeSwipe: true, tempU: us ? 'f' : 'c', windU: us ? 'mph' : 'kmh', hour12: us ? 1 : 0, face: 0 };
   /* stay on the copy that was opened (normal or beta) */
   if(/\/beta\/(index\.html)?$/.test(location.pathname)) cfg.channel = 'beta';
   const mem = { pf: JSON.stringify(cfg), 'pf-bpm': JSON.stringify({ 'lumen bay|slow morning': 92, 'lumen bay|night train postcards': 118, 'lumen bay|tidal hours': 76 }) };
@@ -1210,6 +1212,440 @@ body.lite #bgart.swirl i:nth-child(1),body.lite #bgart.swirl i:nth-child(2){anim
 }
 .bgsw.bgimg:not(.has) span,.bgsw.bgnew span{overflow-wrap:anywhere;font-size:.8em}
 @media (max-width:900px),(max-height:500px){#demobar.dim{opacity:0;pointer-events:none}}
+/* ===== v47: Editorial design =====
+   Paper and ink: one calm page with a masthead on top. Light and dark use the same layout. */
+:root{--e-paper:#f2efe8;--e-ink:#151413;--e-rule:#c9c4ba;--e-muted:#5d5952;--e-accent:#c8321c;--e-on:#ffffff;--e-moon:#dcd6cb;--e-map:#e6e1d7;
+  --u:min(calc(100vw / 1280),calc(100vh / 800));--et:calc(max(var(--u),.86px) * var(--ts,1));
+  --eh:'Space Grotesk',Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--eb:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+@media (orientation:portrait){:root{--u:min(calc(100vw / 760),calc(100vh / 1280))}}
+body.ed-dark{--e-paper:#121211;--e-ink:#efece6;--e-rule:#3a3835;--e-muted:#a8a39b;--e-accent:#e5533c;--e-on:#121211;--e-moon:#26241f;--e-map:#1b1a18}
+body.ed.hc{--e-rule:var(--e-ink);--e-muted:var(--e-ink)}
+body.ed{background:var(--e-paper)}
+/* the old screens stay in the page (their code still runs), but are never shown */
+body.ed .slide,body.ed .scrim,body.ed #big,body.ed #wbig,body.ed #clock,body.ed #wx,body.ed #exifcard,body.ed #np,body.ed #empty,body.ed #bar,body.ed #home,body.ed #clockscr,body.ed #setup,body.ed #swhint,body.ed #perfask,body.ed #phact,body.ed #agenda{display:none!important}
+#ed{position:fixed;inset:0;z-index:160;display:flex;flex-direction:column;box-sizing:border-box;padding:max(calc(24*var(--u)),env(safe-area-inset-top)) max(calc(56*var(--u)),env(safe-area-inset-right)) max(calc(40*var(--u)),env(safe-area-inset-bottom)) max(calc(56*var(--u)),env(safe-area-inset-left));background:var(--e-paper);color:var(--e-ink);font-family:var(--eb);font-size:calc(16*var(--et));line-height:1.3;overflow:hidden;-webkit-user-select:none;user-select:none;transition:background-color .5s,color .5s}
+#ed *,#ed *::before,#ed *::after{box-sizing:border-box}
+#ed button{font:inherit;color:inherit;background:none;border:0;border-radius:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0;margin:0;min-height:0;min-width:0;height:auto;width:auto;cursor:pointer;text-align:left;justify-content:flex-start;align-items:stretch;gap:0;letter-spacing:inherit;text-transform:none;opacity:1;transition:none;-webkit-tap-highlight-color:transparent}
+#ed button:hover,#ed button:focus{background-color:transparent}
+#ed button:focus-visible{outline:2px solid var(--e-accent);outline-offset:2px}
+#ed .em nav button,#ed .ew-tabs button,#ed .eck-nav button{align-items:center}
+#ed input,#ed select,#ed textarea{font:inherit;color:inherit}
+#ed h1,#ed h2,#ed p{margin:0;font-weight:inherit}
+#ed svg{display:block}
+#ed .eh{font-family:var(--eh)}
+#ed .elab{font-size:calc(13*var(--et));font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--e-muted)}
+#ed .etag{display:inline-block;font-size:calc(15*var(--et));font-weight:600;padding:.27em .67em;background:var(--e-accent);color:var(--e-on);text-transform:uppercase;letter-spacing:.02em;white-space:nowrap}
+#ed .etag:empty{display:none}
+#ed .ebar{display:block;height:calc(4*var(--u));min-height:3px;background:var(--e-rule)}
+#ed .ebar i{display:block;height:100%;width:0;background:var(--e-ink);transition:width .5s linear}
+#ed .num{font-variant-numeric:tabular-nums}
+/* buttons: outlined, filled (ink) and accent */
+#ed .eb{display:inline-flex;align-items:center;justify-content:center;gap:.5em;min-height:max(calc(56*var(--u)),44px);padding:0 calc(22*var(--u));border:2px solid var(--e-ink);font-size:calc(17*var(--et));font-weight:600;white-space:nowrap}
+#ed .eb.inv{background:var(--e-ink);color:var(--e-paper)}
+#ed .eb.acc{background:var(--e-accent);border-color:var(--e-accent);color:var(--e-on);font-weight:700}
+#ed .eb.sq{width:max(calc(64*var(--u)),48px);height:max(calc(64*var(--u)),48px);padding:0}
+#ed .eb svg{width:calc(24*var(--u));height:calc(24*var(--u));min-width:20px;min-height:20px}
+#ed .eb[disabled]{opacity:.4;pointer-events:none}
+#ed .eb:active,#ed .ech:active{transform:translateY(1px)}
+/* segmented choices */
+#ed .eseg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+#ed .eseg button{min-height:max(calc(52*var(--u)),44px);padding:0 calc(14*var(--u));border:2px solid var(--e-ink);border-left-width:0;font-size:calc(15*var(--et));text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ed .eseg button:first-child{border-left-width:2px}
+#ed .eseg button.on{background:var(--e-ink);color:var(--e-paper);font-weight:700}
+#ed .eseg.wide{max-width:calc(560*var(--u))}
+/* checkbox */
+#ed .eck{appearance:none;-webkit-appearance:none;flex:none;width:max(calc(30*var(--u)),26px);height:max(calc(30*var(--u)),26px);border:2px solid var(--e-ink);margin:0;display:grid;place-items:center;cursor:pointer;background:transparent}
+#ed .eck:checked{background:var(--e-accent);border-color:var(--e-accent)}
+#ed .eck:checked::after{content:"";width:40%;height:70%;border:solid var(--e-on);border-width:0 3px 3px 0;transform:translateY(-12%) rotate(45deg)}
+#ed .eck:disabled{opacity:.45;cursor:default}
+#ed .ein{width:100%;min-height:max(calc(52*var(--u)),44px);padding:0 calc(16*var(--u));border:2px solid var(--e-rule);background:transparent;border-radius:0;font-size:calc(16*var(--et));outline:none;-webkit-user-select:text;user-select:text}
+#ed .ein:focus{border-color:var(--e-ink)}
+#ed .ein[readonly]{color:var(--e-muted)}
+#ed input[type=time].ein{max-width:calc(200*var(--u));min-width:120px}
+
+/* ---------- masthead ---------- */
+#ed .em{flex:none;height:calc(64*var(--u));min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:calc(20*var(--u));border-bottom:2px solid var(--e-ink)}
+#ed .em-b{display:flex;align-items:baseline;gap:calc(18*var(--u));min-width:0}
+#ed .em-b b{font-family:var(--eh);font-size:calc(18*var(--et));font-weight:700;letter-spacing:.04em;white-space:nowrap}
+#ed .em-s{font-size:calc(15*var(--et));color:var(--e-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#ed .em nav{display:flex;align-items:stretch;height:100%;flex:none}
+#ed .em nav button{display:flex;align-items:center;padding:0 calc(14*var(--u));font-size:calc(16*var(--et));border-bottom:4px solid transparent;margin-bottom:-2px;white-space:nowrap}
+#ed .em nav button.on{font-weight:700;border-bottom-color:var(--e-accent)}
+#ed .em nav button[hidden]{display:none}
+#ed .em nav .em-set{padding-right:0;padding-left:calc(14*var(--u))}
+#ed .em nav .em-set svg{width:max(calc(22*var(--u)),20px);height:max(calc(22*var(--u)),20px)}
+#ed[data-p=setup] .em,#ed[data-p=night] .em{display:none}
+
+/* ---------- pages ---------- */
+#ed .eps{flex:1;min-height:0;position:relative;display:flex;flex-direction:column}
+#ed .ep{display:none;flex:1;min-height:0;flex-direction:column;animation:edin .45s ease both}
+#ed .ep.on{display:flex}
+@keyframes edin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+body.noanim #ed *{animation:none!important;transition:none!important}
+#ed .grid4{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr))}
+#ed .cell{display:flex;flex-direction:column;gap:calc(6*var(--u));padding:calc(16*var(--u)) calc(24*var(--u)) 0;border-right:1px solid var(--e-rule);min-width:0}
+#ed .cell:first-child{padding-left:0}
+#ed .cell:last-child{padding-right:0;border-right:0}
+#ed .cell b{font-size:calc(22*var(--et));font-weight:600}
+#ed .cell .big{font-family:var(--eh);font-size:calc(36*var(--et));font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ed .kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));row-gap:calc(8*var(--u));column-gap:calc(12*var(--u));font-size:calc(18*var(--et));font-variant-numeric:tabular-nums}
+#ed .kv span:nth-child(even){text-align:right}
+#ed .kv.l span:nth-child(odd){color:var(--e-muted)}
+#ed .kv.l span:nth-child(even){text-align:left;font-weight:600}
+#ed .ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+
+/* Home */
+#ed .eh-top{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);column-gap:calc(48*var(--u));padding:calc(32*var(--u)) 0 calc(28*var(--u));border-bottom:1px solid var(--e-rule)}
+#ed .eh-top.nowx{grid-template-columns:minmax(0,1fr)}
+#ed .eh-time{display:flex;flex-direction:column;gap:calc(10*var(--u));min-width:0}
+#ed .eh-t{font-family:var(--eh);font-size:calc(272*var(--u));font-weight:700;letter-spacing:-.06em;line-height:.8;white-space:nowrap;font-variant-numeric:tabular-nums}
+#ed .eh-d{font-size:calc(20*var(--et))}
+#ed .eh-wx{display:flex;flex-direction:column;justify-content:flex-end;gap:calc(12*var(--u));padding-bottom:calc(6*var(--u));min-width:0}
+#ed .eh-wl{display:flex;align-items:baseline;gap:calc(14*var(--u));flex-wrap:wrap}
+#ed .eh-tp{font-family:var(--eh);font-size:calc(96*var(--u));font-weight:500;letter-spacing:-.04em;line-height:.9}
+#ed .eh-sum{font-size:calc(22*var(--et));line-height:1.35}
+#ed .eh-warn{color:var(--e-accent);font-weight:700}
+#ed .eh-cols{flex:1;min-height:0}
+#ed .eh-cols .cell{padding-top:calc(22*var(--u));gap:calc(10*var(--u));overflow:hidden}
+#ed .eh-cols .cell[hidden]{display:none}
+#ed .ec-ti{font-family:var(--eh);font-size:calc(26*var(--et));font-weight:700;line-height:1.1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#ed .ec-ar{font-size:calc(17*var(--et))}
+#ed .ec-ev{display:flex;gap:calc(14*var(--u));font-size:calc(18*var(--et));min-width:0}
+#ed .ec-ev i{font-style:normal;font-variant-numeric:tabular-nums;font-weight:600;flex:none}
+#ed .ec-ev span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ed .ec-sub{font-size:calc(13*var(--et));font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--e-muted);margin-top:calc(4*var(--u))}
+#ed .ec-img{width:100%;flex:1;min-height:calc(60*var(--u));max-height:calc(150*var(--u));object-fit:cover;background:var(--e-rule)}
+#ed .ec-img:not([src]){visibility:hidden}
+#ed .ec-cap{font-size:calc(14*var(--et))}
+#ed .ec-none{font-size:calc(17*var(--et));color:var(--e-muted)}
+
+/* Music */
+#ed .emu{flex:1;min-height:0;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:calc(56*var(--u));padding-top:calc(36*var(--u))}
+#ed .emu-art{position:relative;width:calc(440*var(--u));height:calc(440*var(--u));max-height:100%;aspect-ratio:1;background:var(--e-rule);align-self:start}
+#ed .emu-art #bart{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:0;box-shadow:none;margin:0;max-width:none;max-height:none;transform:none;opacity:1;animation:none;filter:none}
+#ed .emu-art #bart[hidden]{display:none}
+#ed .emu-art #bartv{position:absolute;border-radius:0!important;object-fit:cover}
+#ed .emu-ph{position:absolute;inset:0;display:grid;place-items:center;color:var(--e-muted)}
+#ed .emu-ph svg{width:28%;height:28%;stroke:currentColor;fill:none;stroke-width:1.2}
+#ed .emu-i{display:flex;flex-direction:column;min-width:0;min-height:0}
+#ed .emu-ti{margin-top:calc(14*var(--u));font-family:var(--eh);font-size:calc(var(--fs,104)*var(--u));font-weight:700;letter-spacing:-.045em;line-height:.92;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding-bottom:.06em}
+#ed .emu-ar{margin-top:calc(18*var(--u));font-size:calc(30*var(--et))}
+#ed .emu-al{margin-top:calc(4*var(--u));font-size:calc(20*var(--et));color:var(--e-muted)}
+#ed .emu-pr{margin-top:calc(32*var(--u));display:flex;flex-direction:column;gap:calc(8*var(--u))}
+#ed .emu-tm{display:flex;justify-content:space-between;font-size:calc(15*var(--et));color:var(--e-muted);font-variant-numeric:tabular-nums}
+#ed .emu-pr.nobar .ebar{display:none}
+#ed .emu-ctl{margin-top:calc(20*var(--u));display:flex;gap:calc(12*var(--u));align-items:center;flex-wrap:wrap}
+#ed .emu-ctl .eb[data-mc=ly]{margin-left:calc(12*var(--u))}
+#ed .emu-ft{margin-top:auto;padding-top:calc(16*var(--u))}
+#ed .emu-ft .cell{padding-top:calc(16*var(--u))}
+#ed .ebars{display:flex;gap:calc(5*var(--u));align-items:flex-end;height:calc(22*var(--u));flex:none}
+#ed .ebars i{width:calc(6*var(--u));min-width:4px;height:55%;background:var(--e-rule)}
+#ed .ebars.go i{animation:edbeat var(--bd,2s) steps(1,end) infinite}
+#ed .ebars.go i:nth-child(2){animation-delay:calc(var(--bo,0s) - var(--bd,2s) * .75)}
+#ed .ebars.go i:nth-child(3){animation-delay:calc(var(--bo,0s) - var(--bd,2s) * .5)}
+#ed .ebars.go i:nth-child(4){animation-delay:calc(var(--bo,0s) - var(--bd,2s) * .25)}
+#ed .ebars.go i:nth-child(1){animation-delay:var(--bo,0s)}
+@keyframes edbeat{0%{height:100%;background:var(--e-accent)}25%,100%{height:55%;background:var(--e-rule)}}
+#ed .emu-bt{display:flex;align-items:center;gap:calc(14*var(--u));font-size:calc(18*var(--et));font-variant-numeric:tabular-nums;min-width:0}
+#ed .emu-h{font-size:calc(17*var(--et))}
+#ed [data-p=music].lyr .emu,#ed [data-p=music]:not(.lyr) .ely{display:none}
+#ed .ely{flex:1;min-height:0;display:grid;grid-template-columns:calc(300*var(--u)) minmax(0,1fr);column-gap:calc(56*var(--u));padding-top:calc(32*var(--u))}
+#ed .ely-l{display:flex;flex-direction:column;gap:calc(14*var(--u));border-right:1px solid var(--e-rule);padding-right:calc(32*var(--u));min-width:0}
+#ed .ely-img{width:calc(200*var(--u));height:calc(200*var(--u));object-fit:cover;background:var(--e-rule)}
+#ed .ely-img:not([src]){visibility:hidden}
+#ed .ely-ti{font-family:var(--eh);font-size:calc(32*var(--et));font-weight:700;line-height:1}
+#ed .ely-ar{font-size:calc(18*var(--et))}
+#ed .ely-l .eb{margin-top:auto}
+#ed .ely-r{display:flex;flex-direction:column;gap:calc(18*var(--u));min-width:0;min-height:0}
+#ed .ely-body{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;-webkit-user-select:text;user-select:text}
+#ed #lybody{all:unset;display:block;white-space:pre-line;font-family:var(--eh);font-size:calc(34*var(--et));line-height:1.35;color:var(--e-ink);padding-bottom:calc(40*var(--u))}
+#ed .ely-src{font-size:calc(14*var(--et));color:var(--e-muted)}
+
+/* Weather */
+#ed .ew-tabs{flex:none;display:flex;gap:calc(28*var(--u));height:max(calc(52*var(--u)),44px);align-items:stretch;border-bottom:1px solid var(--e-rule);overflow-x:auto;scrollbar-width:none}
+#ed .ew-tabs button{display:flex;align-items:center;font-size:calc(16*var(--et));color:var(--e-muted);border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap}
+#ed .ew-tabs button.on{color:var(--e-ink);font-weight:700;border-bottom-color:var(--e-ink)}
+#ed .ew{display:none;flex:1;min-height:0;flex-direction:column}
+#ed .ew.on{display:flex}
+#ed .ewt-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);column-gap:calc(56*var(--u));padding:calc(24*var(--u)) 0;border-bottom:1px solid var(--e-rule)}
+#ed .ewt-t{display:flex;align-items:flex-start;gap:calc(16*var(--u))}
+#ed .ewt-t .eh{font-size:calc(210*var(--u));font-weight:700;letter-spacing:-.06em;line-height:.82;white-space:nowrap}
+#ed .ewt-t .etag{margin-top:calc(14*var(--u))}
+#ed .ewt-r{display:flex;flex-direction:column;justify-content:flex-end;gap:calc(14*var(--u));min-width:0}
+#ed .ewt-r h1{font-family:var(--eh);font-size:calc(40*var(--et));font-weight:500;letter-spacing:-.02em;line-height:1.12}
+#ed .ewt-w{font-size:calc(16*var(--et));color:var(--e-muted)}
+#ed .ewt-w b{color:var(--e-accent);font-weight:700}
+#ed .ewt-stats{border-bottom:1px solid var(--e-rule)}
+#ed .ewt-stats .cell{padding-top:calc(18*var(--u));padding-bottom:calc(18*var(--u))}
+#ed .ewt-h{flex:1;min-height:0;padding-top:calc(18*var(--u));display:grid;grid-template-columns:calc(120*var(--u)) repeat(8,minmax(0,1fr));row-gap:calc(12*var(--u));font-size:calc(18*var(--et));font-variant-numeric:tabular-nums;align-content:start}
+#ed .ewt-h .s{font-size:calc(14*var(--et));color:var(--e-muted)}
+#ed .ewt-h .t{font-weight:600}
+#ed .ewt-h .a{color:var(--e-accent);font-weight:600}
+#ed .ewh h1{margin-top:calc(24*var(--u));font-family:var(--eh);font-size:calc(40*var(--et));font-weight:500;letter-spacing:-.02em;line-height:1.12}
+#ed .ewh-fig{margin:calc(20*var(--u)) 0 0;flex:1;min-height:calc(140*var(--u));display:flex;flex-direction:column;gap:calc(6*var(--u))}
+#ed .ewh-svg{flex:1;min-height:0;position:relative}
+#ed .ewh-svg svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#ed .ewh-ax{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));font-size:calc(15*var(--et));color:var(--e-muted);font-variant-numeric:tabular-nums}
+#ed .ewh .grid4{margin-top:calc(16*var(--u));border-top:1px solid var(--e-rule)}
+#ed .ews{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#ed .ews section{display:flex;flex-direction:column;gap:calc(18*var(--u));padding:calc(28*var(--u)) calc(40*var(--u)) 0 0;min-width:0;min-height:0}
+#ed .ews section+section{padding:calc(28*var(--u)) 0 0 calc(40*var(--u));border-left:1px solid var(--e-rule)}
+#ed .ews h2{font-family:var(--eh);font-size:calc(40*var(--et));font-weight:500;letter-spacing:-.02em;line-height:1.1}
+#ed .ews-sun{width:100%;height:calc(170*var(--u));flex:none;overflow:visible}
+#ed .ews-moon{width:calc(170*var(--u));height:calc(170*var(--u));flex:none}
+#ed .ews .kv{font-size:calc(20*var(--et));row-gap:calc(12*var(--u))}
+#ed .ewr{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) calc(300*var(--u));column-gap:calc(40*var(--u));padding-top:calc(24*var(--u))}
+#ed .ewr-map{position:relative;border:1px solid var(--e-rule);background:var(--e-map);overflow:hidden;min-height:0}
+#ed .ewr-map canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#ed .ewr-map #rrain{filter:grayscale(1) sepia(1) saturate(5) hue-rotate(-38deg) brightness(.95);opacity:.85;mix-blend-mode:multiply}
+body.ed-dark #ed .ewr-map #rrain{mix-blend-mode:screen;filter:grayscale(1) sepia(1) saturate(6) hue-rotate(-38deg) brightness(1.1)}
+#ed .ewr-map #rmsg{position:absolute;left:0;right:0;bottom:calc(14*var(--u));text-align:center;font-size:calc(15*var(--et));color:var(--e-muted)}
+#ed .ewr-pin{position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--e-accent);outline:4px solid var(--e-paper)}
+#ed .ewr-pl{position:absolute;left:calc(50% + 18px);top:calc(50% - 11px);font-size:calc(15*var(--et));font-weight:600;text-shadow:0 0 4px var(--e-paper),0 0 8px var(--e-paper)}
+#ed .ewr-side{display:flex;flex-direction:column;gap:calc(18*var(--u));min-width:0}
+#ed .ewr-side .eh{font-size:calc(64*var(--u));font-weight:700;letter-spacing:-.04em;line-height:.9}
+#ed .ewr-side p{font-size:calc(18*var(--et))}
+#ed .ewr-rng{display:flex;justify-content:space-between;font-size:calc(14*var(--et));color:var(--e-muted);font-variant-numeric:tabular-nums;margin-top:calc(6*var(--u))}
+#ed .ewr-lg{margin-top:auto;display:flex;flex-direction:column;gap:calc(8*var(--u));font-size:calc(15*var(--et))}
+#ed .ewr-lg span{display:flex;align-items:center;gap:calc(10*var(--u))}
+#ed .ewr-lg i{width:calc(28*var(--u));height:calc(12*var(--u));min-height:8px;background:var(--e-accent)}
+#ed .enodata{flex:1;display:grid;place-items:center;text-align:center;color:var(--e-muted);font-size:calc(20*var(--et))}
+
+/* Clock */
+#ed .eck-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;container-type:size;overflow:hidden}
+#ed .eck-stage #ck-face{width:100%;height:100%}
+#ed .eck-ft{flex:none;display:flex;justify-content:space-between;align-items:center;gap:calc(16*var(--u));border-top:1px solid var(--e-rule);padding-top:calc(16*var(--u))}
+#ed .eck-nav{display:flex;gap:calc(22*var(--u));font-size:calc(16*var(--et));overflow-x:auto;scrollbar-width:none}
+#ed .eck-nav button{height:max(calc(48*var(--u)),44px);color:var(--e-muted);border-bottom:3px solid transparent;white-space:nowrap}
+#ed .eck-nav button.on{color:var(--e-ink);font-weight:700;border-bottom-color:var(--e-ink)}
+#ed .eck-ft>div:last-child{display:flex;gap:calc(12*var(--u));flex:none}
+/* the faces, redrawn in ink and paper */
+#ed .f0{width:100%;display:flex;flex-direction:column;justify-content:center;gap:calc(20*var(--u))}
+#ed .f0r{display:flex;align-items:flex-end;gap:calc(24*var(--u))}
+#ed .f0 .t{font-family:var(--eh);font-size:min(calc(360*var(--u)),58cqh);font-weight:700;letter-spacing:-.065em;line-height:.78;font-variant-numeric:tabular-nums;white-space:nowrap}
+#ed .f0 .s{font-family:var(--eh);font-size:min(calc(96*var(--u)),16cqh);font-weight:500;letter-spacing:-.04em;line-height:.9;color:var(--e-accent);padding-bottom:calc(6*var(--u));font-variant-numeric:tabular-nums}
+#ed .f0b{height:calc(4*var(--u));min-height:3px;background:var(--e-rule)}
+#ed .f0b i{display:block;height:100%;width:0;background:var(--e-ink);transition:width .25s linear}
+#ed .f0d{display:flex;justify-content:space-between;gap:1em;font-size:calc(20*var(--et))}
+#ed .f0d .a{color:var(--e-muted)}
+#ed .f2{width:min(92cqh,92cqw)}
+#ed .f2 .rim{stroke:var(--e-rule)}
+#ed .f2 .tk{stroke:var(--e-muted)}
+#ed .f2 .tk.m{stroke:var(--e-ink)}
+#ed .f2 g line{stroke:var(--e-ink)}
+#ed .f2 .sh line{stroke:var(--e-accent)}
+#ed .f2 .sh circle{fill:var(--e-accent)}
+#ed .f2 .cap{fill:var(--e-paper)}
+#ed .f5{max-width:100%;font-family:var(--eh);font-size:min(calc(84*var(--u)),13cqh);font-weight:500;color:var(--e-ink)}
+#ed .f5 span{opacity:1;color:var(--e-muted)}
+#ed .f5 .d{font-family:var(--eb);font-size:calc(20*var(--et));opacity:1;color:var(--e-muted)}
+#ed .f6 b{width:min(17cqw,40cqh);height:min(23cqw,54cqh);font-size:min(17cqw,40cqh);font-family:var(--eh);color:var(--e-ink);background:var(--e-paper);border:2px solid var(--e-ink);border-radius:0;box-shadow:none}
+#ed .f6 b::after{background:var(--e-ink);box-shadow:none;height:2px}
+#ed .f6 i{opacity:1;color:var(--e-muted);font-size:min(9cqw,20cqh)}
+#ed .f6 .sub{opacity:1;color:var(--e-muted);font-size:calc(20*var(--et))}
+#ed .f6 .sub .s{color:var(--e-accent)}
+#ed .f8{width:min(92cqh,92cqw)}
+#ed .f8 .tr{stroke:var(--e-rule)}
+#ed .f8 .day{stroke:var(--e-ink)}
+#ed .f8 .nt{stroke:var(--e-muted);opacity:.45}
+#ed .f8 .tk{stroke:var(--e-muted)}
+#ed .f8 .tk.m{stroke:var(--e-ink)}
+#ed .f8 .lb{fill:var(--e-muted);font-family:var(--eb)}
+#ed .f8 .hand{stroke:var(--e-accent)}
+#ed .f8 .t{font-family:var(--eh);font-weight:700;font-size:min(calc(110*var(--u)),18cqh)}
+#ed .f8 .st,#ed .f8 .rs{opacity:1;color:var(--e-muted)}
+#ed .f12{background:#000;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#ed .f12 .t{font-family:var(--eh);font-weight:500;font-size:min(calc(300*var(--u)),60cqh);color:#b3261a}
+#ed .f12 .d{color:#8f2a20}
+
+/* Timer & alarm */
+#ed .eti{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#ed .eti section{display:flex;flex-direction:column;gap:calc(20*var(--u));padding:calc(32*var(--u)) calc(48*var(--u)) 0 0;min-width:0;min-height:0}
+#ed .eti section+section{padding:calc(32*var(--u)) 0 0 calc(48*var(--u));border-left:1px solid var(--e-rule)}
+#ed .eti-big{font-family:var(--eh);font-size:calc(180*var(--u));font-weight:700;letter-spacing:-.06em;line-height:.85;font-variant-numeric:tabular-nums;white-space:nowrap}
+#ed .eti-pre{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:calc(10*var(--u))}
+#ed .eti-pre button{min-height:max(calc(56*var(--u)),44px);border:2px solid var(--e-rule);font-size:calc(17*var(--et));text-align:center}
+#ed .eti-pre button.on{border-color:var(--e-ink);font-weight:700}
+#ed .eti section>.eb:last-child,#ed .eti-acts{margin-top:auto}
+#ed .eti section>.eb{min-height:max(calc(64*var(--u)),48px);font-size:calc(19*var(--et))}
+#ed .eti-acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(12*var(--u))}
+#ed .eti-acts .eb{min-height:max(calc(64*var(--u)),48px);font-size:calc(19*var(--et))}
+#ed .eti-al{font-family:var(--eh);font-size:calc(150*var(--u));font-weight:700;letter-spacing:-.06em;line-height:.95;color:var(--e-ink);background:transparent;border:0;border-bottom:2px solid var(--e-ink);padding:0;width:100%;border-radius:0;outline:none;font-variant-numeric:tabular-nums}
+#ed .eti-al::-webkit-calendar-picker-indicator{display:none}
+#ed .eti-note{font-size:calc(17*var(--et));color:var(--e-muted)}
+
+/* Calendar */
+#ed .eca{flex:1;min-height:0;display:grid;grid-template-columns:calc(360*var(--u)) minmax(0,1fr);column-gap:calc(56*var(--u));padding-top:calc(32*var(--u))}
+#ed .eca-l{display:flex;flex-direction:column;gap:calc(6*var(--u));border-right:1px solid var(--e-rule);padding-right:calc(32*var(--u));min-width:0}
+#ed .eca-n{font-family:var(--eh);font-size:calc(220*var(--u));font-weight:700;letter-spacing:-.06em;line-height:.85}
+#ed .eca-m{font-family:var(--eh);font-size:calc(34*var(--et));font-weight:500}
+#ed .eca-w{font-size:calc(20*var(--et));color:var(--e-muted)}
+#ed .eca-up{margin-top:auto;padding-top:calc(16*var(--u));border-top:1px solid var(--e-rule);display:flex;flex-direction:column;gap:calc(4*var(--u));font-size:calc(18*var(--et))}
+#ed .eca-r{min-width:0;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#ed .eca-day{display:grid;grid-template-columns:calc(180*var(--u)) minmax(0,1fr);column-gap:calc(24*var(--u));padding:calc(14*var(--u)) 0;border-bottom:1px solid var(--e-rule)}
+#ed .eca-day>div:first-child{display:flex;flex-direction:column;gap:2px}
+#ed .eca-day b{font-family:var(--eh);font-size:calc(22*var(--et));font-weight:700}
+#ed .eca-day small{font-size:calc(14*var(--et));color:var(--e-muted)}
+#ed .eca-evs{display:flex;flex-direction:column;gap:calc(6*var(--u));min-width:0}
+#ed .eca-ev{display:flex;gap:calc(18*var(--u));font-size:calc(19*var(--et));min-width:0}
+#ed .eca-ev i{font-style:normal;width:calc(76*var(--u));min-width:3.6em;flex:none;font-variant-numeric:tabular-nums;font-weight:600}
+#ed .eca-ev span{overflow:hidden;text-overflow:ellipsis}
+#ed .eca-ev.no{color:var(--e-muted)}
+#ed .eca-empty{display:flex;flex-direction:column;align-items:flex-start;gap:calc(18*var(--u));padding-top:calc(8*var(--u));font-size:calc(20*var(--et))}
+
+/* Photos */
+#ed .eph{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) calc(300*var(--u));column-gap:calc(40*var(--u));padding-top:calc(28*var(--u))}
+#ed .eph-img{position:relative;min-height:0;display:flex;gap:calc(12*var(--u));align-items:center;justify-content:center}
+#ed .eph-img img{flex:1;min-width:0;width:100%;height:100%;object-fit:contain;transition:opacity .9s ease}
+#ed .eph-img img:not([src]),#ed .eph-img img.off{opacity:0}
+#ed .eph-img img[hidden]{display:none}
+#ed .eph-side{display:flex;flex-direction:column;gap:calc(14*var(--u));min-width:0}
+#ed .eph-ti{font-family:var(--eh);font-size:calc(34*var(--et));font-weight:700;line-height:1.05;overflow-wrap:anywhere}
+#ed .eph-side .kv{padding:calc(14*var(--u)) 0;border-top:1px solid var(--e-rule);border-bottom:1px solid var(--e-rule);font-size:calc(16*var(--et))}
+#ed .eph-side .kv span:nth-child(even){text-align:left;overflow-wrap:anywhere}
+#ed .eph-acts{margin-top:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(10*var(--u))}
+#ed .eph-acts .eb{font-size:calc(16*var(--et));padding:0 calc(10*var(--u))}
+#ed .eph-acts .eb:last-child{grid-column:1/-1}
+#ed .eph-acts .eb.on{background:var(--e-accent);border-color:var(--e-accent);color:var(--e-on)}
+#ed .eph-empty{grid-column:1/-1;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:calc(18*var(--u));font-size:calc(20*var(--et))}
+
+/* Settings */
+#ed .ese{flex:1;min-height:0;display:grid;grid-template-columns:calc(320*var(--u)) minmax(0,1fr);column-gap:calc(48*var(--u));padding-top:calc(24*var(--u))}
+#ed .ese-l{display:flex;flex-direction:column;border-right:1px solid var(--e-rule);padding-right:calc(28*var(--u));min-height:0;min-width:0}
+#ed .ese-nav{display:flex;flex-direction:column;margin-top:calc(14*var(--u));overflow:auto;min-height:0}
+#ed .ese-nav button{min-height:max(calc(52*var(--u)),44px);display:flex;align-items:center;gap:calc(16*var(--u));font-size:calc(18*var(--et));border-bottom:1px solid var(--e-rule);text-align:left}
+#ed .ese-nav button:last-child{border-bottom:0;color:var(--e-muted)}
+#ed .ese-nav button span{font-family:var(--eh);font-size:calc(14*var(--et));color:var(--e-muted);flex:none;min-width:1.6em}
+#ed .ese-nav button.on{font-weight:700;color:var(--e-ink)}
+#ed .ese-nav button.on span{color:var(--e-accent)}
+#ed .ese-ap{margin-top:auto;padding-top:calc(14*var(--u));display:flex;flex-direction:column;gap:calc(8*var(--u))}
+#ed .ese-ap small{font-size:calc(14*var(--et));color:var(--e-muted)}
+#ed .ese-r{min-width:0;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:calc(30*var(--u))}
+#ed .ese-r h1{font-family:var(--eh);font-size:calc(48*var(--et));font-weight:700;letter-spacing:-.03em;line-height:1.05}
+#ed .ese-rows{margin-top:calc(16*var(--u));border-top:2px solid var(--e-ink)}
+#ed .esr{min-height:max(calc(76*var(--u)),60px);display:flex;align-items:center;justify-content:space-between;gap:calc(24*var(--u));padding:calc(12*var(--u)) 0;border-bottom:1px solid var(--e-rule)}
+#ed .esr.col{flex-direction:column;align-items:stretch;justify-content:center;gap:calc(10*var(--u))}
+#ed .esr.big{min-height:max(calc(84*var(--u)),68px)}
+#ed .esr.off{color:var(--e-muted)}
+#ed .esr.off .eb,#ed .esr.off .eseg{opacity:.45;pointer-events:none}
+#ed .esr-t{display:flex;flex-direction:column;gap:calc(4*var(--u));min-width:0}
+#ed .esr-t b{font-size:calc(19*var(--et));font-weight:600}
+#ed .esr.big .esr-t b{font-size:calc(20*var(--et))}
+#ed .esr-t small{font-size:calc(15*var(--et));color:var(--e-muted);line-height:1.4}
+#ed .esr-v{display:flex;align-items:center;gap:calc(10*var(--u));flex-wrap:wrap;justify-content:flex-end;flex:none;max-width:60%}
+#ed .esr-v .val{font-size:calc(16*var(--et));color:var(--e-muted);text-align:right}
+#ed .esr .eseg{min-width:calc(300*var(--u))}
+#ed .esr-res{display:flex;flex-wrap:wrap;gap:calc(8*var(--u))}
+#ed .esr-res button{min-height:44px;padding:0 calc(14*var(--u));border:2px solid var(--e-rule);font-size:calc(15*var(--et))}
+#ed .esr-in{display:flex;gap:calc(10*var(--u));align-items:center}
+#ed .ese-note{margin-top:calc(14*var(--u));font-size:calc(15*var(--et));color:var(--e-muted)}
+#ed .ese-hit{font-size:calc(13*var(--et));font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--e-muted);padding-top:calc(18*var(--u))}
+
+/* Setup */
+#ed .esu{flex:1;min-height:0;display:flex;flex-direction:column}
+#ed .esu-rail{flex:none;margin:0;padding:0 0 calc(14*var(--u));list-style:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-bottom:2px solid var(--e-ink);font-size:calc(15*var(--et))}
+#ed .esu-rail li{display:flex;gap:calc(10*var(--u));color:var(--e-muted);min-width:0;white-space:nowrap;overflow:hidden}
+#ed .esu-rail li span{font-family:var(--eh)}
+#ed .esu-rail li.on{font-weight:700;color:var(--e-ink)}
+#ed .esu-rail li.on span{color:var(--e-accent)}
+#ed .esu-rail li.done{color:var(--e-ink)}
+#ed .esu-s{display:none;flex:1;min-height:0;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);column-gap:calc(64*var(--u));padding-top:calc(32*var(--u))}
+#ed .esu-s.on{display:grid;animation:edin .45s ease both}
+#ed .esu-a,#ed .esu-b{display:flex;flex-direction:column;gap:calc(14*var(--u));min-width:0;min-height:0}
+#ed .esu-a{overflow:auto;scrollbar-width:none}
+#ed .esu h1{font-family:var(--eh);font-size:calc(56*var(--et));font-weight:700;letter-spacing:-.03em;line-height:1;margin-bottom:calc(8*var(--u))}
+#ed .esu h1.xl{font-size:calc(120*var(--u));letter-spacing:-.05em;line-height:.88}
+#ed .esu .alt{font-family:var(--eh);font-size:calc(52*var(--u));font-weight:500;letter-spacing:-.03em;color:var(--e-muted)}
+#ed .esu p{font-size:calc(19*var(--et));line-height:1.5;max-width:32em}
+#ed .esu p.mut{font-size:calc(16*var(--et));color:var(--e-muted)}
+#ed .esu-lang{min-height:max(calc(84*var(--u)),64px);padding:0 calc(24*var(--u));display:flex;align-items:center;justify-content:space-between;border:2px solid var(--e-ink)}
+#ed .esu-lang b{font-family:var(--eh);font-size:calc(30*var(--et));font-weight:700}
+#ed .esu-lang.on{background:var(--e-ink);color:var(--e-paper)}
+#ed .esu-link{font-size:calc(17*var(--et));text-decoration:underline;text-underline-offset:3px;align-self:flex-start;min-height:44px}
+#ed .esu-row{min-height:max(calc(76*var(--u)),60px);display:flex;align-items:center;justify-content:space-between;gap:calc(24*var(--u));border-top:1px solid var(--e-rule);padding:calc(8*var(--u)) 0;flex:none}
+#ed .esu-row .esr-t b{font-size:calc(20*var(--et))}
+#ed .esu-sub{display:flex;flex-direction:column;gap:calc(8*var(--u));padding:0 0 calc(12*var(--u));flex:none}
+#ed .esu-nav{margin-top:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:calc(12*var(--u))}
+#ed .esu-nav .eb{min-height:max(calc(64*var(--u)),48px);font-size:calc(19*var(--et))}
+#ed .esu-nav.one{grid-template-columns:1fr}
+#ed .esu-prev{border:2px solid var(--e-ink);padding:calc(18*var(--u));display:flex;flex-direction:column;gap:calc(10*var(--u))}
+#ed .esu-prev>i{height:calc(10*var(--u));border-bottom:2px solid var(--e-ink)}
+#ed .esu-prev .r1{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:calc(14*var(--u));align-items:end}
+#ed .esu-prev .r1 b{font-family:var(--eh);font-size:calc(72*var(--u));font-weight:700;letter-spacing:-.05em;line-height:.85}
+#ed .esu-prev .r1 span{font-family:var(--eh);font-size:calc(36*var(--u));font-weight:500}
+#ed .esu-prev .r2{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));border-top:1px solid var(--e-rule);padding-top:calc(8*var(--u));font-size:calc(11*var(--et));font-weight:600;letter-spacing:.08em;color:var(--e-muted);text-transform:uppercase}
+#ed .esu-sum{display:flex;flex-direction:column;border-top:2px solid var(--e-ink)}
+#ed .esu-sum div{display:flex;justify-content:space-between;gap:1em;padding:calc(12*var(--u)) 0;border-bottom:1px solid var(--e-rule);font-size:calc(18*var(--et))}
+#ed .esu-sum span{color:var(--e-muted)}
+#ed .esu-hint{color:var(--e-accent);font-weight:600;font-size:calc(16*var(--et))}
+#ed .esu-hint:empty{display:none}
+
+/* Night */
+#ed[data-p=night]{background:#000;color:#b3261a;padding:calc(56*var(--u)) calc(96*var(--u))}
+#ed .eni{flex:1;display:flex;flex-direction:column;justify-content:center;gap:calc(24*var(--u))}
+#ed .eni-t{font-family:var(--eh);font-size:calc(320*var(--u));font-weight:500;letter-spacing:-.06em;line-height:.8;font-variant-numeric:tabular-nums}
+#ed .eni-l{height:2px;background:#3a0e0a}
+#ed .eni-r{display:flex;justify-content:space-between;gap:1em;font-size:calc(24*var(--et));color:#8f2a20}
+
+/* things that float over every screen */
+body.ed #snowfx{z-index:161;pointer-events:none}
+body.ed #toast{background:var(--e-ink);color:var(--e-paper);border:0;border-radius:0;font-family:var(--eb);font-size:calc(16*var(--et));padding:.7em 1.2em;box-shadow:none}
+body.ed #tmrpill{top:auto;bottom:max(calc(12*var(--u)),env(safe-area-inset-bottom));left:auto;right:max(calc(56*var(--u)),env(safe-area-inset-right));transform:none;border-radius:0;background:var(--e-ink);color:var(--e-paper);border:0;font-family:var(--eb);box-shadow:none;backdrop-filter:none}
+body.ed[data-edp=timer] #tmrpill,body.ed[data-edp=setup] #tmrpill{display:none}
+body.ed #progpill{border-radius:0;background:var(--e-ink);color:var(--e-paper);border:0;backdrop-filter:none}
+body.ed #dynpill{z-index:170;top:calc(96*var(--u));border-radius:0;background:var(--e-ink);color:var(--e-paper);border:0;backdrop-filter:none;font-family:var(--eb)}
+body.ed #demobar{top:auto;bottom:max(10px,env(safe-area-inset-bottom));left:max(calc(56*var(--u)),10px);transform:none;border-radius:0;background:var(--e-ink);color:var(--e-paper);border:0;backdrop-filter:none}
+body.ed #demobar a{background:var(--e-paper);color:var(--e-ink);border:0;border-radius:0}
+body.ed #away{z-index:170}
+body.ed #ring{background:var(--e-paper);color:var(--e-ink);font-family:var(--eb)}
+body.ed #ring .rc{background:none;border:0;box-shadow:none;backdrop-filter:none}
+body.ed #ring .rt{font-family:var(--eh);font-weight:700;letter-spacing:-.05em;color:var(--e-ink)}
+body.ed #ring .rs{color:var(--e-accent);text-transform:uppercase;letter-spacing:.14em;font-weight:600}
+body.ed #ring svg{color:var(--e-accent)}
+body.ed #ring button{border-radius:0;border:2px solid var(--e-ink);background:transparent;color:var(--e-ink);min-height:56px;font-family:var(--eb);font-weight:600}
+body.ed #ring button.pri{background:var(--e-ink);color:var(--e-paper)}
+body.ed dialog.minidlg{background:var(--e-paper);color:var(--e-ink);border:2px solid var(--e-ink);border-radius:0;box-shadow:none;font-family:var(--eb);backdrop-filter:none}
+body.ed dialog.minidlg::backdrop{background:rgba(0,0,0,.45);backdrop-filter:none}
+body.ed dialog.minidlg h2{font-family:var(--eh);color:var(--e-ink)}
+body.ed dialog.minidlg button{border-radius:0;border:2px solid var(--e-ink);background:transparent;color:var(--e-ink);box-shadow:none}
+body.ed dialog.minidlg button.pri{background:var(--e-ink);color:var(--e-paper)}
+body.ed dialog.minidlg textarea,body.ed dialog.minidlg input{background:transparent;color:var(--e-ink);border:2px solid var(--e-rule);border-radius:0}
+body.ed dialog.minidlg label,body.ed dialog.minidlg small,body.ed dialog.minidlg p{color:var(--e-muted)}
+body.ed .pindots b{border-color:var(--e-ink);background:transparent}
+body.ed .pindots b.on{background:var(--e-ink)}
+body.ed .pinpad button{border-radius:0}
+
+/* portrait (phones, a tablet turned upright) */
+@media (orientation:portrait){
+  #ed .em{height:auto;flex-wrap:wrap;padding-bottom:6px;gap:4px 12px}
+  #ed .em-b{width:100%}
+  #ed .em nav{height:44px;width:100%;overflow-x:auto;scrollbar-width:none}
+  #ed .em nav button{padding:0 10px}
+  #ed .em nav .em-set{margin-left:auto}
+  #ed .eh-top,#ed .ewt-top{grid-template-columns:1fr;row-gap:calc(24*var(--u))}
+  #ed .eh-cols,#ed .ewt-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #ed .eh-cols .cell,#ed .ewt-stats .cell{padding:calc(16*var(--u)) calc(12*var(--u)) calc(12*var(--u)) 0;border-right:0;border-bottom:1px solid var(--e-rule)}
+  #ed .emu,#ed .ely,#ed .eca,#ed .eph,#ed .ese,#ed .ewr,#ed .eti,#ed .ews,#ed .esu-s.on{grid-template-columns:1fr;row-gap:calc(24*var(--u));overflow:auto}
+  #ed .emu-art{width:min(70vw,calc(440*var(--u)));height:auto}
+  #ed .ely-l,#ed .eca-l,#ed .ese-l{border-right:0;padding-right:0;border-bottom:1px solid var(--e-rule);padding-bottom:calc(16*var(--u))}
+  #ed .ews section,#ed .ews section+section,#ed .eti section,#ed .eti section+section{padding:calc(20*var(--u)) 0 0;border-left:0}
+  #ed .ewr-map{min-height:50vh}
+  #ed .eph-img{min-height:45vh}
+  #ed .ewt-h{grid-template-columns:calc(120*var(--u)) repeat(6,minmax(0,1fr))}
+  #ed .ewt-h>:nth-child(9n),#ed .ewt-h>:nth-child(9n+8){display:none}
+  #ed .esr{flex-wrap:wrap}
+  #ed .esr-v{max-width:100%}
+  #ed .esu-rail{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:6px}
+}
+/* fixes found while testing */
+#ed .eseg button,#ed .eti-pre button{display:flex;align-items:center;justify-content:center}
+#ed .eca-ev i{width:calc(96*var(--u));min-width:4.9em;white-space:nowrap}
+#ed .eti-big,#ed .eh-t,#ed .ewt-t .eh,#ed .eca-n,#ed .f0 .t,#ed .eni-t{padding-left:.03em}
+body.ed-demo #ed{padding-bottom:max(calc(40*var(--u)),64px)}
+body.ed-demo #demobar{bottom:10px}
+#ed .eh-t,#ed .eni-t,#ed .f0 .t,#ed .eca-n{font-variant-numeric:normal}
+#ed .eh-t{font-size:min(calc(272*var(--u)),20vw)}
+@media (orientation:portrait){#ed .eh-cols{flex:none;align-content:start}}
 </style>
 </head>
 <body class="idle">
@@ -1836,7 +2272,7 @@ body.lite #bgart.swirl i:nth-child(1),body.lite #bgart.swirl i:nth-child(2){anim
       </div>
       <div class="sd-card">
         <h3>About</h3>
-        <small>Photo frame v46. Weather data provided by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>. Lyrics provided by <a href="https://lrclib.net/" target="_blank" rel="noopener">LRCLIB</a>. Radar by RainViewer, map © OpenStreetMap contributors, tempo data from Deezer, picture of the day from Wikimedia Commons.</small>
+        <small>Photo frame v47. Weather data provided by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>. Lyrics provided by <a href="https://lrclib.net/" target="_blank" rel="noopener">LRCLIB</a>. Radar by RainViewer, map © OpenStreetMap contributors, tempo data from Deezer, picture of the day from Wikimedia Commons.</small>
       </div>
     </section>
 
@@ -1848,7 +2284,7 @@ body.lite #bgart.swirl i:nth-child(1),body.lite #bgart.swirl i:nth-child(2){anim
 /* ===== v40: Android app bridge =====
    Inside the photo-frame Android app, Capacitor provides window.Capacitor and the native "Frame" plugin.
    In a normal browser none of this exists and everything falls back to plain web behaviour. */
-window.WEB_VERSION = '46.3';
+window.WEB_VERSION = '47';
 window.FRAME_CHANNEL = /\/beta\/(index\.html)?$/.test(location.pathname) ? 'beta' : 'stable';
 /* the normal (stable) address of this frame, also used as the Spotify return address */
 window.STABLE_URL = location.origin + location.pathname.replace(/beta\/(index\.html)?$/, '').replace(/index\.html$/, '');
@@ -1880,6 +2316,215 @@ window.appHttp = async (url, headers) => {
 /*I18N-START*/
 /* ---------- i18n (English / Hungarian) ---------- */
 const HU = Object.assign(Object.create(null), {
+  /* v47: Editorial screens */
+  "5 min": "5 perc",
+  "10 min": "10 perc",
+  "15 min": "15 perc",
+  "30 min": "30 perc",
+  "24-hour clock": "24 órás időformátum",
+  "A clock, the weather, your music and your calendar on one calm screen. Setup takes about two minutes, and everything can be changed later.": "Óra, időjárás, a zenéd és a naptárad egyetlen nyugodt képernyőn. A beállítás nagyjából két perc, és később mindent módosíthatsz.",
+  "A free key comes from last.fm/api/account/create.": "Ingyenes kulcsot a last.fm/api/account/create oldalon kaphatsz.",
+  "A tap shows the normal screen for a minute. Alarms still ring and music still shows.": "Egy koppintásra egy percre a normál képernyő jelenik meg. Az ébresztő ilyenkor is szól, és a zene is látszik.",
+  "A tap shows the normal screen for a minute. Alarms still ring.": "Egy koppintásra egy percre a normál képernyő jelenik meg. Az ébresztő ilyenkor is szól.",
+  "API keys, usernames and the calendar link. Don’t share such a backup.": "API-kulcsok, felhasználónevek és a naptárlink. Az ilyen mentést ne oszd meg senkivel.",
+  "Above the horizon": "A horizont felett",
+  "Below the horizon": "A horizont alatt",
+  "Agenda": "Napirend",
+  "Alarm set for": "Ébresztő beállítva:",
+  "Alarm set for {t}, {r}. It rings on the frame with a 9-minute snooze; keep the tablet plugged in.": "Ébresztő: {t}, {r}. A kereten szól, 9 perces szundival; a táblagép maradjon töltőn.",
+  "Alarm time": "Ébresztés ideje",
+  "Alarm turned off": "Ébresztő kikapcsolva",
+  "Allow": "Engedélyezés",
+  "And at night?": "És éjjel?",
+  "Appearance": "Megjelenés",
+  "Asks for a 4-digit PIN before Settings or setup open. A simple lock for children and guests, not real security.": "A Beállítások vagy a beállítóvarázsló megnyitása előtt 4 jegyű PIN-kódot kér. Egyszerű zár gyerekek és vendégek ellen, nem valódi védelem.",
+  "Auto": "Automatikus",
+  "Auto-brightness": "Automatikus fényerő",
+  "Auto: dark from sunset to sunrise.": "Automatikus: napnyugtától napkeltéig sötét.",
+  "Back to the song": "Vissza a dalhoz",
+  "Change PIN": "PIN módosítása",
+  "Choose…": "Kiválasztás…",
+  "Clear": "Derült",
+  "Clock faces": "Óralapok",
+  "Cloudy": "Felhős",
+  "Coldest around {t}, {v}°.": "{t} körül lesz a leghidegebb, {v}°.",
+  "Coming up": "Hamarosan",
+  "Connect": "Csatlakoztatás",
+  "Create an app at developer.spotify.com/dashboard, choose “Web API”, and add the address below to it as a Redirect URI.": "Hozz létre egy alkalmazást a developer.spotify.com/dashboard oldalon, válaszd a „Web API”-t, és add hozzá az alábbi címet Redirect URI-ként.",
+  "Custom": "Egyéni",
+  "Dark": "Sötét",
+  "Darker lines and text.": "Sötétebb vonalak és szöveg.",
+  "Debug mode": "Hibakereső mód",
+  "Developer settings are shown below.": "A fejlesztői beállítások lent láthatók.",
+  "Dims the screen between sunset and sunrise.": "Napnyugta és napkelte között elsötétíti a képernyőt.",
+  "Done": "Kész",
+  "Dry for now; {w} likely from {t}.": "Egyelőre száraz, {t} órától {w} várható.",
+  "Dry for the next hours.": "A következő órákban száraz idő várható.",
+  "Dry over {p} now; rain is on the way.": "{p} felett most száraz, de eső közeleg.",
+  "Editorial": "Magazin",
+  "Favourite": "Kedvenc",
+  "Favourite ★": "Kedvenc ★",
+  "Feels like": "Hőérzet",
+  "Foggy": "Ködös",
+  "Foggy, but no rain on the way.": "Ködös, de eső nem várható.",
+  "Follows the light in the room with the tablet’s light sensor, and dims gently at night.": "A táblagép fényérzékelőjével követi a szoba fényét, éjjel pedig finoman elsötétül.",
+  "Follows the light in the room with the tablet’s light sensor.": "A táblagép fényérzékelőjével követi a szoba fényét.",
+  "Four small bars on the Now Playing screen keep time with the song. The tempo comes from Deezer; with Spotify, the song’s position is used too.": "A Most szól képernyőn négy kis sáv követi a dal ütemét. A tempót a Deezer adja; Spotify esetén a dal pozícióját is figyelembe veszi.",
+  "Four small bars keep time with the song.": "Négy kis sáv követi a dal ütemét.",
+  "From – until": "Kezdet – vége",
+  "Full moon": "Telihold",
+  "Get beta updates": "Béta frissítések",
+  "Golden hour": "Aranyóra",
+  "Google Calendar: Settings → your calendar → “Secret address in iCal format”.": "Google Naptár: Beállítások → a naptárad → „Titkos cím iCal formátumban”.",
+  "Light rain": "Gyenge eső",
+  "Heavy": "Erős",
+  "Hidden photos": "Elrejtett fotók",
+  "Hide": "Elrejtés",
+  "High / low": "Max. / min.",
+  "Highest": "Legmagasabb",
+  "Lowest": "Legalacsonyabb",
+  "Hours": "Órák",
+  "Humidity": "Páratartalom",
+  "In the sky": "Az égen",
+  "In words": "Szavakkal",
+  "Include keys in backups": "Kulcsok a mentésben",
+  "Just once": "Csak egyszer",
+  "Last.fm shows what you play in any app or on any device. A free key comes from last.fm/api/account/create.": "A Last.fm azt mutatja, amit bármelyik alkalmazásban vagy eszközön hallgatsz. Ingyenes kulcsot a last.fm/api/account/create oldalon kaphatsz.",
+  "Likely all day": "Egész nap valószínű",
+  "Likely from {t}": "{t} órától valószínű",
+  "Likely until {t}": "{t} óráig valószínű",
+  "Location is not available here. Search for your city instead.": "A helymeghatározás itt nem érhető el. Keresd meg inkább a városodat.",
+  "Location: {p}": "Helyszín: {p}",
+  "Lyrics from LRCLIB": "Dalszöveg: LRCLIB",
+  "Moon phase: {name}, {p} percent lit": "Holdfázis: {name}, {p} százalékban megvilágítva",
+  "Moonset": "Holdnyugta",
+  "More": "Továbbiak",
+  "More: language, lock, backup, updates": "Továbbiak: nyelv, zár, mentés, frissítések",
+  "Mostly": "Többnyire",
+  "Music is off. You can turn it on later in Settings → Music.": "A zene ki van kapcsolva. Később bekapcsolhatod: Beállítások → Zene.",
+  "Name day: {n}": "Névnap: {n}",
+  "New moon": "Újhold",
+  "New versions arrive here first and may have bugs.": "Az új verziók ide érkeznek először, és hibásak lehetnek.",
+  "Next 24 hours": "Következő 24 óra",
+  "Next hours": "Következő órák",
+  "Next two weeks": "A következő két hét",
+  "Night hours": "Éjszakai időszak",
+  "Night red": "Éjszakai vörös",
+  "No calendar yet. Add a calendar link in Settings → Calendar.": "Még nincs naptár. Adj meg egy naptárlinket: Beállítások → Naptár.",
+  "No photos chosen yet": "Még nincsenek fotók kiválasztva",
+  "No photos yet. Choose a folder, or pick a batch of photos if your tablet only lets you pick files.": "Még nincsenek fotók. Válassz egy mappát, vagy jelölj ki egyszerre több fotót, ha a táblagép csak fájlokat enged kiválasztani.",
+  "No rain over {p} right now.": "{p} felett most nem esik.",
+  "No settings match.": "Nincs ilyen beállítás.",
+  "No weather warnings": "Nincs időjárási figyelmeztetés",
+  "None turns Music off everywhere.": "A Nincs mindenhol kikapcsolja a zenét.",
+  "Not chosen": "Nincs kiválasztva",
+  "Not expected": "Nem várható",
+  "Nothing more today": "Ma már nincs több",
+  "Nothing planned": "Nincs program",
+  "Now showing": "Most látható",
+  "Off: no Weather tab. Sunrise and sunset still set the night hours and the Auto appearance.": "Kikapcsolva: nincs Időjárás fül. A napkelte és a napnyugta továbbra is beállítja az éjszakai időszakot és az automatikus megjelenést.",
+  "Off: no slideshow and no Photos tab. Home uses the room for the clock, weather and agenda.": "Kikapcsolva: nincs diavetítés és Fotók fül. A Kezdőlapon több hely jut az órának, az időjárásnak és a napirendnek.",
+  "On the wall": "A falon",
+  "Open Settings": "Beállítások megnyitása",
+  "Opens a ready-to-send bug report on GitHub. Keys, logins and your location are left out.": "Elküldésre kész hibajelentést nyit a GitHubon. A kulcsok, bejelentkezések és a helyszíned kimaradnak belőle.",
+  "PHOTO FRAME": "KÉPKERET",
+  "Pause slideshow": "Diavetítés szüneteltetése",
+  "Play slideshow": "Diavetítés folytatása",
+  "Photo": "Fotó",
+  "Photo {i} of {n}": "{i}. fotó / {n}",
+  "Photos saved on this tablet": "A táblagépen tárolt fotók",
+  "Place": "Hely",
+  "Play, pause and skip need Spotify Premium.": "A lejátszáshoz, szüneteltetéshez és léptetéshez Spotify Premium kell.",
+  "Played before": "Korábban szólt",
+  "Preview of the Home screen layout": "A Kezdőlap elrendezésének előnézete",
+  "Reconnect": "Újracsatlakoztatás",
+  "Red clock": "Vörös óra",
+  "Reduce motion": "Kevesebb mozgás",
+  "Remove": "Eltávolítás",
+  "Removed": "Eltávolítva",
+  "Report…": "Jelentés…",
+  "Restore settings from a backup": "Beállítások visszaállítása mentésből",
+  "Results for “{q}”": "Találatok: „{q}”",
+  "Rings on the frame with a 9-minute snooze. Keep the tablet plugged in.": "A kereten szól, 9 perces szundival. A táblagép maradjon töltőn.",
+  "Rises in {d}.": "{d} múlva kel fel.",
+  "Save alarm": "Ébresztő mentése",
+  "Save file": "Mentés fájlba",
+  "Saves your settings to move them to another device. Photos aren’t included, and Spotify has to be connected again.": "Elmenti a beállításaidat, hogy másik eszközre vihesd őket. A fotók nincsenek benne, és a Spotifyt újra csatlakoztatni kell.",
+  "Screen & night": "Képernyő és éjszaka",
+  "Screens": "Képernyők",
+  "Search settings": "Keresés a beállításokban",
+  "Selected": "Kiválasztva",
+  "Set {d} ago.": "{d} ezelőtt nyugodott le.",
+  "Sets in {d}.": "{d} múlva nyugszik le.",
+  "Settings sections": "Beállítások részei",
+  "Settings · changes apply straight away": "Beállítások · a változások azonnal érvényesek",
+  "Show calendar": "Naptár megjelenítése",
+  "Show photos on the frame": "Fotók megjelenítése a kereten",
+  "Show the beat": "Ütem megjelenítése",
+  "Show them again": "Újra megjelenítés",
+  "Show weather": "Időjárás megjelenítése",
+  "Shows": "Megjelenik",
+  "Shows technical details on every screen.": "Minden képernyőn technikai részleteket mutat.",
+  "Slideshow paused": "Diavetítés szüneteltetve",
+  "So the folder doesn’t have to be chosen again after a restart.": "Így újraindítás után nem kell újra kiválasztani a mappát.",
+  "Spotify adds play, pause and skip, and shows how much of the song is left. Create an app at developer.spotify.com/dashboard, choose “Web API”, add the Redirect URI below, then paste its Client ID here.": "A Spotifyjal lejátszás, szüneteltetés és léptetés is van, és látszik, mennyi van hátra a dalból. Hozz létre egy alkalmazást a developer.spotify.com/dashboard oldalon, válaszd a „Web API”-t, add hozzá az alábbi Redirect URI-t, majd másold ide a Client ID-t.",
+  "Start timer": "Időzítő indítása",
+  "Start when the tablet turns on": "Indítás a táblagép bekapcsolásakor",
+  "Status": "Állapot",
+  "Storms": "Zivatarok",
+  "Sun & moon": "Nap és Hold",
+  "Sun path: rises at {a}, sets at {b}": "A Nap útja: {a}-kor kel, {b}-kor nyugszik",
+  "Sunset to sunrise": "Napnyugtától napkeltéig",
+  "Tap a name at the top to move between screens. Everything you chose can be changed in Settings, the icon on the right.": "A képernyők között a fenti nevekre koppintva válthatsz. Minden választásod módosítható a Beállításokban (jobb oldali ikon).",
+  "Temp": "Hőm.",
+  "Tempo unknown": "Ismeretlen tempó",
+  "The fourth column shows the photo on the wall. Photos can be turned off any time in Settings → Photos.": "A negyedik oszlopban a falon lévő fotó látszik. A fotók bármikor kikapcsolhatók: Beállítások → Fotók.",
+  "These come back when photos are turned on.": "Ezek a fotók bekapcsolásakor visszatérnek.",
+  "Timer & alarm": "Időzítő és ébresztő",
+  "To the beat": "Ütemre",
+  "Turns off the animations, for slow tablets or if movement bothers you.": "Kikapcsolja az animációkat lassú táblagépekhez, vagy ha zavar a mozgás.",
+  "Walks through language, place, what to show, music and night again.": "Újra végigvezet a nyelven, a helyen, a megjelenítendőkön, a zenén és az éjszakán.",
+  "Warmest around {t}, {v}°.": "{t} körül lesz a legmelegebb, {v}°.",
+  "Weather & place": "Időjárás és hely",
+  "Weather pages": "Időjárás oldalai",
+  "Weather: Open-Meteo.com · Lyrics: LRCLIB · Radar: RainViewer, map © OpenStreetMap contributors · Tempo: Deezer": "Időjárás: Open-Meteo.com · Dalszöveg: LRCLIB · Radar: RainViewer, térkép © OpenStreetMap közreműködők · Tempó: Deezer",
+  "Welcome": "Üdvözlés",
+  "What should the frame show?": "Mit mutasson a keret?",
+  "What to show": "Mit mutasson",
+  "Where does your music come from?": "Honnan szól a zene?",
+  "Where is the frame?": "Hol van a keret?",
+  "Wind": "Szél",
+  "Wind speed follows: km/h with °C, mph with °F.": "A szélsebesség ehhez igazodik: °C mellett km/h, °F mellett mph.",
+  "With photos off, the fourth column shows sunrise, sunset, the alarm and the moon instead of a picture. Photos can be turned on any time in Settings → Photos.": "Kikapcsolt fotóknál a negyedik oszlopban kép helyett napkelte, napnyugta, ébresztő és a Hold látszik. A fotók bármikor bekapcsolhatók: Beállítások → Fotók.",
+  "Your Home screen": "A Kezdőlapod",
+  "Your events on Home and on the Calendar screen.": "Az eseményeid a Kezdőlapon és a Naptár képernyőn.",
+  "Your town sets the weather, sunrise and sunset, holidays and name days.": "A településed alapján jelenik meg az időjárás, a napkelte és napnyugta, az ünnepek és a névnapok.",
+  "every day": "minden nap",
+  "just once": "csak egyszer",
+  "from {t}": "{t} órától",
+  "now": "most",
+  "updated {t}": "frissítve: {t}",
+  "{a}, then {b}": "{a}, később {b}",
+  "{h} h {m} min": "{h} óra {m} perc",
+  "{m} min": "{m} perc",
+  "{name}, {p}% lit.": "{name}, {p}%-ban megvilágítva.",
+  "{n} events in the next two weeks": "{n} esemény a következő két hétben",
+  "{n} hidden": "{n} elrejtve",
+  "{n} more": "még {n}",
+  "{n} photos": "{n} fotó",
+  "{n} photos ready": "{n} fotó kész",
+  "{v}° at {t}": "{v}°, {t}",
+  "{w} for the rest of the day.": "{w} a nap hátralévő részében.",
+  "{w} over {p} right now.": "{w} most {p} felett.",
+  "{w} until about {t}, then dry.": "{w} nagyjából {t} óráig, utána száraz idő.",
+  "following Spotify": "a Spotify szerint",
+  "following the tempo": "a tempó szerint",
+  "rain": "eső",
+  "drizzle": "szitálás",
+  "snow": "havazás",
+  "thunderstorms": "zivatar",
+  "Clear skies for the next hours.": "A következő órákban derült idő várható.",
+  "Your Home screen preview": "A Kezdőlap előnézete",
   /* setup */
   "Let’s set up your frame.": "Állítsuk be a képkeretedet.",
   "Four quick steps: location, photos, music and look. Everything can be changed later in Settings.": "Négy gyors lépés: helyszín, fotók, zene és megjelenés. Később mindent módosíthatsz a Beállításokban.",
@@ -2002,7 +2647,7 @@ const HU = Object.assign(Object.create(null), {
   "Automatic switching": "Automatikus váltás", "Now Playing look": "A Most szól nézet megjelenése", "Location": "Helyszín", "Weather screens": "Időjárás-képernyők",
   "Home screen background": "A kezdőlap háttere", "Seasons": "Évszakok", "Time-of-day preview": "Napszak-előnézet", "Debugging": "Hibakeresés", "About": "Névjegy",
   ". It is stored only in this browser.": ". Csak ebben a böngészőben van tárolva.",
-  "Photo frame v46. Weather data provided by": "Képkeret v46. Időjárási adatok:",
+  "Photo frame v47. Weather data provided by": "Képkeret v47. Időjárási adatok:",
   ". Radar by RainViewer, map © OpenStreetMap contributors, tempo data from Deezer, picture of the day from Wikimedia Commons.": ". Radar: RainViewer, térkép: © OpenStreetMap közreműködők, tempóadatok: Deezer, a nap képe: Wikimedia Commons.",
   "Opens the Sun view at golden hour, sunrise, sunset and solar noon, the Moon view at moonrise and full moon, and the Weather overview during rain or storms. 5 minutes after the event is over it goes back to Home, unless you picked another screen in the meantime.": "Aranyórakor, napkeltekor, napnyugtakor és delelésekor a Nap nézetet, holdkeltekor és teliholdkor a Hold nézetet, eső vagy vihar idején az időjárás-áttekintést nyitja meg. 5 perccel az esemény vége után visszatér a kezdőlapra, hacsak közben nem választottál másik képernyőt.",
   "Debug mode (show technical information on every screen)": "Hibakereső mód (technikai információk minden képernyőn)",
@@ -2223,7 +2868,9 @@ const HU = Object.assign(Object.create(null), {
   "There is no track to display lyrics for.": "Nincs dal, amelyhez dalszöveget lehetne mutatni.",
   "No lyrics were found for this track.": "Ehhez a dalhoz nem található dalszöveg.",
   "This track is instrumental.": "Ez a dal instrumentális.",
-  "The lyrics could not be retrieved. Please check the internet connection, then open the lyrics again.": "A dalszöveget nem sikerült lekérni. Ellenőrizd az internetkapcsolatot, majd nyisd meg újra a dalszöveget."
+  "The lyrics could not be retrieved. Please check the internet connection, then open the lyrics again.": "A dalszöveget nem sikerült lekérni. Ellenőrizd az internetkapcsolatot, majd nyisd meg újra a dalszöveget.",
+  /* v47: "Light" is now the light appearance (Light mode for slow tablets is gone) */
+  "Light": "Világos",
 });
 const HU_COMP = { N: 'É', NNE: 'ÉÉK', NE: 'ÉK', ENE: 'KÉK', E: 'K', ESE: 'KDK', SE: 'DK', SSE: 'DDK', S: 'D', SSW: 'DDNy', SW: 'DNy', WSW: 'NyDNy', W: 'Ny', WNW: 'NyÉNy', NW: 'ÉNy', NNW: 'ÉÉNy' };
 const HU_GREET = { night: 'Jó éjszakát', morning: 'Jó reggelt', afternoon: 'Jó napot', evening: 'Jó estét' };
@@ -2709,7 +3356,7 @@ async function caption(ph){
 
 const TRANS = ['fade', 'slide', 'zoom', 'kenburns'];
 async function go(d = 1, auto){
-  if(!photos.length) return;
+  if(!photos.length || (window.ED && !cfg.showPhotos)) return;
   if(auto && isCovered()){ clearTimeout(timer); timer = setTimeout(() => go(1, true), 4000); return; }
   /* favourites come round more often: an automatic step sometimes jumps to a random favourite */
   const fav = auto && d > 0 && window.pickFavourite ? pickFavourite() : -1;
@@ -2732,6 +3379,7 @@ async function go(d = 1, auto){
   n.classList.toggle('pair', !!pair);
   window.curShown = pair ? [ph, photos[idx]] : [ph];
   caption(ph);
+  window.curDisp = pr.disp; window.curDisp2 = pair ? pair.disp : ''; document.dispatchEvent(new Event('pfphoto'));
   await settle(fg.decode && fg.decode(), 2500);
   if(my !== idx) return;
   let t = cfg.trans || 'fade'; if(t === 'random') t = TRANS[Math.random() * TRANS.length | 0];
@@ -2793,7 +3441,7 @@ const W = c => c==0?'Clear sky':c==1?'Mainly clear':c==2?'Partly cloudy':c==3?'O
    omc = Open-Meteo commercial (customer) API, needs an Open-Meteo API key
    owm = OpenWeatherMap (free 2.5 current + 5-day/3-hour forecast), needs an OpenWeatherMap API key */
 const WX_PROVIDERS = { om: 'Open-Meteo (free)', omc: 'Open-Meteo (API key)', owm: 'OpenWeatherMap' };
-const OM_Q = 'current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day&hourly=temperature_2m,apparent_temperature,precipitation_probability,precipitation,snowfall,wind_gusts_10m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset&forecast_days=2&timezone=auto';
+const OM_Q = 'current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_direction_10m,weather_code,is_day&hourly=temperature_2m,apparent_temperature,precipitation_probability,precipitation,snowfall,wind_gusts_10m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset&forecast_days=2&timezone=auto';
 const owmCode = id => id >= 200 && id < 300 ? 95 : id < 400 ? (id >= 312 ? 55 : 53) : id === 500 ? 61 : id === 501 ? 63 : id >= 502 && id <= 504 ? 65 : id === 511 ? 66 : id >= 520 && id < 600 ? (id === 520 ? 80 : id === 521 ? 81 : 82)
   : id === 600 ? 71 : id === 601 ? 73 : id === 602 ? 75 : id >= 611 && id <= 616 ? 67 : id >= 620 && id < 700 ? (id === 620 ? 85 : 86) : id >= 700 && id < 800 ? 45 : id === 800 ? 0 : id === 801 ? 1 : id === 802 ? 2 : 3;
 async function getJson(u){
@@ -4232,7 +4880,7 @@ $('#anim').onchange = () => { $('#live').disabled = !$('#anim').checked; };
 $('#dlg').addEventListener('close', () => applyAnim());
 
 addEventListener('keydown', e => {
-  if($('#dlg').open) return;
+  if($('#dlg').open || (e.target && e.target.closest && e.target.closest('input,textarea,select'))) return;
   if(awayMode){
     if(e.key === 'Escape' || e.key === 'a' || e.key === 'A') setAwayMode(false);
     return;
@@ -4284,7 +4932,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && isW
   addEventListener('mousemove', e => { if(Date.now() - tt < 800) e.stopImmediatePropagation(); }, true);
   addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
   addEventListener('touchend', e => {
-    if(awayMode || e.target.closest('dialog,#menu,#bar,#setup,#home,#clockscr,#lybody,#hourlystrip,input')) return;
+    if(awayMode || e.target.closest('dialog,#menu,#bar,#setup,#home,#clockscr,#lybody,#hourlystrip,input,#ed')) return;
     const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
     if(Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx) * .6) return;
     if(window.lpFired && lpFired()) return;
@@ -4593,7 +5241,7 @@ $('#set').addEventListener('click', () => {
   addEventListener('keydown', e => { if(!su.hidden) e.stopImmediatePropagation(); }, true);
   $('#redo').onclick = () => openSetup();
   $('#redo2').onclick = () => { $('#dlg').close(); closeHome(); openSetup(); };
-  if(!cfg.setup) openSetup();
+  /* v47: the first-run setup is opened by the Editorial layer */
 })();
 
 /* ---------- home chooser ---------- */
@@ -4765,7 +5413,7 @@ $('#set').addEventListener('click', () => {
   });
   $('#homebtn').onclick = () => openHome();
   addEventListener('keydown', e => { if(e.key === 'Home' && $('#setup').hidden && !$('#dlg').open && !awayMode){ e.preventDefault(); openHome(); } });
-  if(cfg.setup) openHome();
+  /* v47: Home is opened by the Editorial layer */
 })();
 
 /* ---------- clock faces ---------- */
@@ -4780,19 +5428,18 @@ $('#set').addEventListener('click', () => {
   const WD = ['twelve', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven'];
   const PH = ['', 'five past', 'ten past', 'quarter past', 'twenty past', 'twenty-five past', 'half past', 'twenty-five to', 'twenty to', 'quarter to', 'ten to', 'five to'];
   const faces = [
-    { n: 'Minimal', b: () => '<div class="f1"><div class="t"></div><div class="bar"><i></i></div><div class="d"></div></div>',
-      t(d){ st(q('.t'), HH(d) + ':' + pad(d.getMinutes())); const s = d.getSeconds(), i = q('.bar i'); i.style.transition = s === 0 ? 'none' : ''; i.style.width = (s + d.getMilliseconds() / 1000) / 60 * 100 + '%'; st(q('.d'), DAY(d)); } },
+    /* Editorial: big ink numerals, the seconds in red, a bar that fills every minute */
+    { n: 'Editorial', b: () => '<div class="f0"><div class="f0r"><span class="t"></span><span class="s"></span></div><div class="f0b"><i></i></div><div class="f0d"><span class="d"></span><span class="a"></span></div></div>',
+      t(d){
+        st(q('.t'), HH(d) + ':' + pad(d.getMinutes())); st(q('.s'), pad(d.getSeconds()));
+        q('.f0b i').style.width = (d.getSeconds() / 59 * 100).toFixed(1) + '%';
+        st(q('.d'), DAY(d));
+        const a = cfg.alarm; st(q('.a'), a && a.on ? tr('Alarm') + ' ' + hmFmt(a.time) + ' · ' + tr(a.daily ? 'every day' : 'just once') : '');
+      } },
     { n: 'Analog', b: () => { let k = ''; for(let i = 0; i < 60; i++){ const m = i % 5 === 0; k += '<line x1="200" y1="' + (m ? 16 : 26) + '" x2="200" y2="40" transform="rotate(' + i * 6 + ' 200 200)" class="tk' + (m ? ' m' : '') + '"/>'; }
         return '<svg class="f2" viewBox="0 0 400 400"><circle cx="200" cy="200" r="190" class="rim"/>' + k + '<g class="hh"><line x1="200" y1="200" x2="200" y2="110"/></g><g class="mh"><line x1="200" y1="210" x2="200" y2="62"/></g><g class="sh"><line x1="200" y1="226" x2="200" y2="40"/><circle cx="200" cy="200" r="6"/></g><circle cx="200" cy="200" r="2.5" class="cap"/></svg>'; },
       t(d){ const h = d.getHours() % 12, m = d.getMinutes(), s = d.getSeconds(), r = (c, a) => { q(c).style.transform = 'rotate(' + a + 'deg)'; };
         r('.hh', unwrap('h', h * 30 + m * .5)); r('.mh', unwrap('m', m * 6 + s * .1)); r('.sh', unwrap('s', (s + 1) * 6)); } },
-    { n: 'Stacked', b: () => '<div class="f3"><div class="h"></div><div class="m"></div><div class="d"></div></div>',
-      t(d){ st(q('.h'), HH(d)); st(q('.m'), pad(d.getMinutes())); st(q('.d'), d.toLocaleDateString(LOC, { weekday: 'long' }) + ' · ' + d.toLocaleDateString(LOC, { day: 'numeric', month: 'short' })); } },
-    { n: 'Rings', b: () => { const R = [[186, 'rs'], [160, 'rm'], [134, 'rh']];
-        return '<div class="f4"><svg viewBox="0 0 400 400">' + R.map(([r, c]) => { const C = (2 * Math.PI * r).toFixed(1); return '<circle class="tr" cx="200" cy="200" r="' + r + '"/><circle class="' + c + '" cx="200" cy="200" r="' + r + '" stroke-dasharray="' + C + '" stroke-dashoffset="' + C + '" data-c="' + C + '"/>'; }).join('') + '</svg><div class="c"><div class="t"></div><div class="d"></div></div></div>'; },
-      t(d){ const h = d.getHours(), m = d.getMinutes(), s = d.getSeconds() + d.getMilliseconds() / 1000;
-        ring(q('.rs'), s / 60); ring(q('.rm'), (m + s / 60) / 60); ring(q('.rh'), ((h % 12) + m / 60) / 12);
-        st(q('.t'), pad(h) + ':' + pad(m)); st(q('.d'), DAY(d)); } },
     { n: 'Words', b: () => '<div class="f5"><div class="w"></div><div class="d"></div></div>',
       t(d){
         let mm = Math.round(d.getMinutes() / 5) * 5, h = d.getHours(), txt;
@@ -4842,22 +5489,6 @@ $('#set').addEventListener('click', () => {
       } },
 
     /* Binary: binary-coded decimal, one column per digit */
-    { n: 'Binary', b: () => {
-        const cols = [2, 4, 3, 4, 3, 4], cls = ['h', 'h', 'm', 'm', 's', 's'];
-        return '<div class="f7"><div class="bn"><div class="leg"><span>8</span><span>4</span><span>2</span><span>1</span></div>'
-          + cols.map((n, i) => '<div class="col ' + cls[i] + (i % 2 && i < 5 ? ' r' : '') + '">' + [3, 2, 1, 0].map(b => '<i data-b="' + b + '"' + (b >= n ? ' class="x"' : '') + '></i>').join('') + '<span class="v"></span></div>').join('')
-          + '</div><div class="d"></div></div>'; },
-      t(d){
-        const s = pad(d.getHours()) + pad(d.getMinutes()) + pad(d.getSeconds());
-        fc.querySelectorAll('.f7 .col').forEach((c, i) => {
-          const v = +s[i];
-          c.querySelectorAll('i').forEach(x => { if(!x.classList.contains('x')) x.classList.toggle('on', !!(v >> +x.dataset.b & 1)); });
-          c.querySelector('.v').textContent = s[i];
-        });
-        st(q('.d'), DAY(d));
-      } },
-
-    /* Daylight: a 24-hour dial with today's daylight arc, noon at the top */
     { n: 'Daylight', b: () => {
         let tk = '';
         for(let i = 0; i < 24; i++){ const a = i * 15 - 180, m = i % 6 === 0, r1 = m ? 150 : 156, r2 = 164, s = Math.sin(a * Math.PI / 180), c = Math.cos(a * Math.PI / 180);
@@ -4885,78 +5516,6 @@ $('#set').addEventListener('click', () => {
       } },
 
     /* Tape: a measuring tape of time sliding under a fixed needle */
-    { n: 'Tape', b: () => '<div class="f9"><div class="t"></div><canvas></canvas><div class="d"></div></div>',
-      t(d){
-        st(q('.t'), HH(d) + ':' + pad(d.getMinutes()));
-        st(q('.d'), DAY(d));
-        if(fc._tape) return;
-        const cv = q('canvas'), tok = fc._tape = {};
-        const frame = () => {
-          if(fc._tape !== tok || sc.hidden) return;
-          const dpr = Math.min(2, devicePixelRatio || 1), W = cv.offsetWidth * dpr | 0, H = cv.offsetHeight * dpr | 0;
-          if(cv.width !== W || cv.height !== H){ cv.width = W; cv.height = H; }
-          const g = cv.getContext('2d'), n = new Date(), mid = W / 2;
-          const nowM = n.getHours() * 60 + n.getMinutes() + n.getSeconds() / 60 + n.getMilliseconds() / 60000;
-          const nowS = n.getSeconds() + n.getMilliseconds() / 1000;
-          g.clearRect(0, 0, W, H);
-          const top = H * .62, ppm = W / 150;
-          g.textAlign = 'center';
-          for(let m = Math.floor(nowM - 80); m <= nowM + 80; m++){
-            const x = mid + (m - nowM) * ppm, mm = ((m % 1440) + 1440) % 1440, hr = mm % 60 === 0, q15 = mm % 15 === 0, q5 = mm % 5 === 0;
-            const len = hr ? top * .62 : q15 ? top * .42 : q5 ? top * .28 : top * .14;
-            g.strokeStyle = hr ? 'rgba(255,255,255,.9)' : q5 ? 'rgba(255,255,255,.5)' : 'rgba(255,255,255,.22)';
-            g.lineWidth = (hr ? 3 : q5 ? 2 : 1.2) * dpr;
-            g.beginPath(); g.moveTo(x, top); g.lineTo(x, top - len); g.stroke();
-            if(q15){ g.fillStyle = hr ? 'rgba(255,255,255,.95)' : 'rgba(255,255,255,.5)'; g.font = (hr ? '600 ' : '400 ') + (hr ? 18 : 13) * dpr + 'px Manrope,system-ui,sans-serif'; g.fillText(pad(mm / 60 | 0) + ':' + pad(mm % 60), x, top - len - 8 * dpr); }
-          }
-          const sTop = H * .98, sp = W / 40;
-          for(let s = Math.floor(nowS - 22); s <= nowS + 22; s++){
-            const x = mid + (s - nowS) * sp, ss = ((s % 60) + 60) % 60;
-            g.strokeStyle = ss % 5 === 0 ? 'rgba(127,178,255,.85)' : 'rgba(127,178,255,.35)';
-            g.lineWidth = (ss % 5 === 0 ? 2 : 1) * dpr;
-            g.beginPath(); g.moveTo(x, sTop); g.lineTo(x, sTop - (ss % 5 === 0 ? H * .2 : H * .1)); g.stroke();
-          }
-          g.strokeStyle = '#ff9a5c'; g.lineWidth = 3 * dpr; g.beginPath(); g.moveTo(mid, 0); g.lineTo(mid, H); g.stroke();
-          g.fillStyle = '#ff9a5c'; g.beginPath(); g.moveTo(mid - 9 * dpr, 0); g.lineTo(mid + 9 * dpr, 0); g.lineTo(mid, 12 * dpr); g.fill();
-          if(calm()) setTimeout(() => requestAnimationFrame(frame), 1000); else if(LITE) setTimeout(() => requestAnimationFrame(frame), 70); else requestAnimationFrame(frame);
-        };
-        requestAnimationFrame(frame);
-      } },
-
-    /* Dot matrix: an amber LED board with a seconds row */
-    { n: 'Dot matrix', b: () => '<div class="f10"><div class="mx">' + '<i></i>'.repeat(25 * 7) + '</div><div class="sx">' + '<i></i>'.repeat(60) + '</div><div class="d"></div></div>',
-      t(d){
-        const F = { 0: ['01110','10001','10011','10101','11001','10001','01110'], 1: ['00100','01100','00100','00100','00100','00100','01110'], 2: ['01110','10001','00001','00010','00100','01000','11111'],
-          3: ['11111','00010','00100','00010','00001','10001','01110'], 4: ['00010','00110','01010','10010','11111','00010','00010'], 5: ['11111','10000','11110','00001','00001','10001','01110'],
-          6: ['00110','01000','10000','11110','10001','10001','01110'], 7: ['11111','00001','00010','00100','01000','01000','01000'], 8: ['01110','10001','10001','01110','10001','10001','01110'], 9: ['01110','10001','10001','01111','00001','00010','01100'] };
-        const s = HH2(d) + pad(d.getMinutes()), on = d.getMilliseconds() < 500, grid = Array.from({ length: 7 }, () => Array(25).fill(0));
-        [0, 6, 14, 20].forEach((x0, k) => F[s[k]].forEach((row, y) => [...row].forEach((b, x) => { if(b === '1') grid[y][x0 + x] = 1; })));
-        if(on){ grid[2][12] = 1; grid[4][12] = 1; }
-        const key = grid.map(r => r.join('')).join('');
-        if(fc._mx !== key){ fc._mx = key; fc.querySelectorAll('.mx i').forEach((el, i) => el.classList.toggle('on', key[i] === '1')); }
-        const sec = d.getSeconds();
-        if(fc._sx !== sec){ fc._sx = sec; fc.querySelectorAll('.sx i').forEach((el, i) => el.classList.toggle('on', i <= sec)); }
-        st(q('.d'), DAY(d));
-      } },
-
-    /* Aura: the colour of the room follows the time of day */
-    { n: 'Aura', b: () => '<div class="f11"><div class="au"><i></i><i></i><i></i></div><div class="t"></div><div class="d"></div><div class="mood"></div></div>',
-      t(d){
-        const m = d.getHours() * 60 + d.getMinutes();
-        /* night indigo → dawn rose → day teal → golden afternoon → evening violet */
-        const K = [[0, 240], [300, 255], [390, 340], [480, 20], [660, 185], [900, 200], [1050, 30], [1170, 300], [1290, 255], [1440, 240]];
-        let i = 0; while(K[i + 1][0] <= m) i++;
-        const [m0, h0] = K[i], [m1, h1] = K[i + 1], t = (m - m0) / (m1 - m0);
-        let dh = h1 - h0; if(dh > 180) dh -= 360; if(dh < -180) dh += 360;
-        const hue = Math.round((h0 + dh * t + 360) % 360);
-        q('.au').style.setProperty('--h', hue);
-        st(q('.t'), HH(d) + ':' + pad(d.getMinutes()));
-        st(q('.d'), DAY(d));
-        const hr = d.getHours();
-        st(q('.mood'), hr < 5 ? 'Deep night' : hr < 8 ? 'Dawn' : hr < 11 ? 'Morning' : hr < 14 ? 'Midday' : hr < 17 ? 'Afternoon' : hr < 20 ? 'Golden evening' : 'Night');
-      } },
-
-    /* Night (red): a big, dim red clock that does not light up a dark bedroom */
     { n: 'Night (red)', red: true, b: () => '<div class="f12"><div class="t"></div><div class="d"></div></div>',
       t(d){ st(q('.t'), HH(d) + ':' + pad(d.getMinutes())); st(q('.d'), DAY(d)); } }
   ];
@@ -4964,6 +5523,7 @@ $('#set').addEventListener('click', () => {
   dots.innerHTML = faces.map(() => '<b></b>').join('');
   const cur = () => ((cfg.face | 0) % faces.length + faces.length) % faces.length;
   window.clockFaceIndex = n => faces.findIndex(f => f.n === n);
+  window.clockFaces = () => faces.map(f => f.n);
   const setFace = i => {
     i = (i + faces.length) % faces.length; cfg.face = i;
     try { localStorage.setItem('pf', JSON.stringify(cfg)); } catch {}
@@ -4981,7 +5541,7 @@ $('#set').addEventListener('click', () => {
     if(sc.hidden) return; sc.classList.remove('on');
     setTimeout(() => { if(!sc.classList.contains('on')) sc.hidden = true; }, 600);
   };
-  setInterval(() => { if(!sc.hidden && fc._i === cur()) faces[cur()].t(new Date()); }, 250);
+  setInterval(() => { if((!sc.hidden || (window.ED && ED.page === 'clock' && !document.hidden)) && fc._i === cur()) faces[cur()].t(new Date()); }, 250);
   $('#ck-prev').onclick = () => setFace(cur() - 1);
   $('#ck-next').onclick = () => setFace(cur() + 1);
   $('#ck-home').onclick = () => openHome();
@@ -5152,7 +5712,13 @@ sheet.addEventListener('click', e => {
   }
   closeSheet();
 });
-const lpOk = e => view === 'photos' && photos.length && sheet.hidden && !isCovered() && !e.target.closest('button,a,input,select,dialog,#bar,#np,#exifcard,#dynpill,#tmrpill,#empty');
+window.pfPhoto = {
+  isFav: t => !!t && favs.has(pidOf(t)),
+  fav(t){ const id = pidOf(t); if(favs.has(id)){ favs.delete(id); toast('Removed from favourites'); } else { favs.add(id); toast('Added to favourites'); } jset('pf-favs', [...favs]); },
+  hide(t){ hidden.add(pidOf(t)); jset('pf-hidden', [...hidden]); const i = photos.indexOf(t); if(i >= 0){ photos.splice(i, 1); if(i <= idx) idx--; } toast('Photo hidden. You can show it again in Settings.'); if(photos.length) go(1); else document.dispatchEvent(new Event('pfphoto')); },
+  hiddenCount: () => hidden.size
+};
+const lpOk = e => view === 'photos' && photos.length && sheet.hidden && !isCovered() && !e.target.closest('#ed,button,a,input,select,dialog,#bar,#np,#exifcard,#dynpill,#tmrpill,#empty');
 addEventListener('pointerdown', e => {
   if(!lpOk(e)) return;
   lpX = e.clientX; lpY = e.clientY; clearTimeout(lpT);
@@ -5434,6 +6000,7 @@ function openAgenda(){
 }
 $('.t-cal').addEventListener('click', e => { e.stopPropagation(); openAgenda(); });
 setInterval(() => { if(!$('#home').hidden) renderCal(); }, 60000);
+window.pfCal = { ev: () => calEvents, err: () => calErr, load: loadCal, evTime };
 
 /* ---------------------------------------------------------------- weather warnings (forecast based) */
 let warnings = [], warnSeen = new Set(jget('pf-warnseen', []));
@@ -5491,6 +6058,7 @@ function renderWarnings(){
   for(const w of warnings){ const id = day + w.k + w.lv; if(!warnSeen.has(id)){ warnSeen.add(id); jset('pf-warnseen', [...warnSeen].filter(x => x.startsWith(day))); if(!isCovered()) showDynPill(w.ic, w.t); break; } }
 }
 document.addEventListener('wxupdate', renderWarnings);
+window.pfWarn = () => warnings;
 if(wxData) renderWarnings();
 
 /* ---------------------------------------------------------------- rain radar (RainViewer + CARTO) */
@@ -5518,7 +6086,7 @@ function radarFrame(){
 }
 function radarPlay(){
   clearTimeout(rad.anim); rad.anim = 0;
-  if(view !== 'radar' || isCovered()) return;
+  if(view !== 'radar' || isCovered() || rad.paused) return;
   const ready = rad.frames.filter(f => f.cv);
   if(!ready.length) return;
   do { rad.i = (rad.i + 1) % rad.frames.length; } while(!rad.frames[rad.i].cv);
@@ -5531,15 +6099,19 @@ async function radarLoad(){
   const base = $('#rbase'), rain = $('#rrain');
   base.width = W * dpr; base.height = H * dpr; rain.width = Math.round(W * dpr); rain.height = Math.round(H * dpr);
   $('#rmsg').textContent = tr('Loading radar…');
-  const bg = base.getContext('2d'); bg.setTransform(dpr, 0, 0, dpr, 0, 0); bg.fillStyle = '#0b0d12'; bg.fillRect(0, 0, W, H);
+  const bg = base.getContext('2d'); bg.setTransform(dpr, 0, 0, dpr, 0, 0); const dk = !document.body.classList.contains('ed') || document.body.classList.contains('ed-dark');
+  bg.fillStyle = !document.body.classList.contains('ed') ? '#0b0d12' : dk ? '#1b1a18' : '#e6e1d7'; bg.fillRect(0, 0, W, H);
   /* OpenStreetMap tiles, turned into a calm dark map on the device */
   drawTiles(bg, W, H, z, (z, x, y) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`).then(() => {
     if(tok !== rad.tok) return;
     try {
       const d = bg.getImageData(0, 0, base.width, base.height), a = d.data;
       for(let i = 0; i < a.length; i += 4){
-        const l = .3 * a[i] + .59 * a[i + 1] + .11 * a[i + 2], v = (255 - l) * .5 + 10;
-        a[i] = v * .86; a[i + 1] = v * .93; a[i + 2] = v * 1.08 + 6;
+        const l = .3 * a[i] + .59 * a[i + 1] + .11 * a[i + 2];
+        /* a calm map in the page's colours: paper by day, near-black in the dark (v47) */
+        if(!document.body.classList.contains('ed')){ const v = (255 - l) * .5 + 10; a[i] = v * .86; a[i + 1] = v * .93; a[i + 2] = v * 1.08 + 6; }
+        else if(dk){ const v = (255 - l) * .3 + 14; a[i] = v * 1.05; a[i + 1] = v; a[i + 2] = v * .92; }
+        else { const v = 150 + l * .36; a[i] = v; a[i + 1] = v * .975; a[i + 2] = v * .93; }
       }
       bg.putImageData(d, 0, 0);
     } catch {}
@@ -5578,6 +6150,7 @@ window.radarHide = () => {
 addEventListener('resize', () => { if(view === 'radar'){ clearTimeout(rad.rz); rad.rz = setTimeout(window.radarShow, 400); } });
 setInterval(() => { if(view === 'radar' && !isCovered() && Date.now() - rad.at > 10 * 60000) radarLoad(); }, 60000);
 setInterval(() => { if(view === 'radar' && !isCovered() && !rad.anim) radarPlay(); }, 3000);
+window.pfRadar = { frames: () => rad.frames, paused: () => !!rad.paused, pause(v){ rad.paused = !!v; if(v){ clearTimeout(rad.anim); rad.anim = 0; } else radarPlay(); } };
 
 /* ---------------------------------------------------------------- timer & alarm */
 let AC = null;
@@ -5641,13 +6214,14 @@ panel.addEventListener('click', e => {
 });
 $('#ck-timer').onclick = () => { unlockAudio(); if(!panel.hidden && panel.dataset.kind === 'timer') panel.hidden = true; else timerPanel(); };
 $('#ck-alarm').onclick = () => { unlockAudio(); if(!panel.hidden && panel.dataset.kind === 'alarm') panel.hidden = true; else alarmPanel(); };
-pill.onclick = () => { openClock(); setTimeout(timerPanel, 50); };
+pill.onclick = () => { if(window.ED) return ED.go('timer'); openClock(); setTimeout(timerPanel, 50); };
 function toolState(){
   $('#ck-timer').classList.toggle('on', cfg.timerEnd > Date.now());
   $('#ck-alarm').classList.toggle('on', !!(cfg.alarm && cfg.alarm.on));
   $('#ck-alarm span').textContent = cfg.alarm && cfg.alarm.on ? cfg.alarm.time : tr('Alarm');
 }
 toolState();
+window.pfTools = { toolState, unlockAudio, armed: () => { const n = new Date(); lastAlarmKey = n.toDateString() + p2(n.getHours()) + ':' + p2(n.getMinutes()); } };
 const _cc = window.closeClock; window.closeClock = function(){ panel.hidden = true; return _cc.apply(this, arguments); };
 setInterval(() => {
   const now = Date.now();
@@ -5741,20 +6315,21 @@ async function renderSeason(){
 let lastSeasonDay = '';
 setInterval(() => { const k = new Date().toDateString(); if(k !== lastSeasonDay){ lastSeasonDay = k; renderSeason(); } }, 30000);
 renderSeason(); lastSeasonDay = new Date().toDateString();
+window.pfSeason = { nd: () => ndCache, hol: d => { try { return holiday(d) || ''; } catch { return ''; } } };
 document.addEventListener('placechange', renderSeason); document.addEventListener('cfgchange', renderSeason); $('#save').addEventListener('click', () => setTimeout(renderSeason, 300));
 
 /* December snow over the photos and the Home screen */
 const snow = el('<canvas id="snowfx"></canvas>'); document.body.appendChild(snow);
 let flakes = [], snowRaf = 0, snowLast = 0;
 const snowSeason = () => { const d = new Date(); return CITY.lat >= 0 && (d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6)); };  /* no December snow in the southern hemisphere */
-const snowWanted = () => cfg.seasonal !== false && snowSeason() && !calm() && !document.hidden && !awayMode && $('#setup').hidden && $('#clockscr').hidden && $('#ring').hidden && (!$('#home').hidden || view === 'photos');
+const snowWanted = () => cfg.seasonal !== false && snowSeason() && !calm() && !document.hidden && !awayMode && $('#ring').hidden && (window.ED ? ED.page === 'home' && document.body.classList.contains('ed-dark') : $('#setup').hidden && $('#clockscr').hidden && (!$('#home').hidden || view === 'photos'));
 function snowFrame(now){
   if(!snowWanted()){ snowRaf = 0; snow.getContext('2d').clearRect(0, 0, snow.width, snow.height); return; }
   snowRaf = requestAnimationFrame(snowFrame);
   if(now - snowLast < (LITE ? 66 : 33)) return;
   const k = Math.min(4, snowLast ? (now - snowLast) / 16.7 : 1); snowLast = now;
   const g = snow.getContext('2d'), W = snow.width, H = snow.height;
-  g.clearRect(0, 0, W, H); g.fillStyle = '#fff';
+  g.clearRect(0, 0, W, H); g.fillStyle = document.body.classList.contains('ed') && !document.body.classList.contains('ed-dark') ? '#a59e90' : '#fff';
   /* two brightness groups, each drawn as one path */
   for(const grp of [0, 1]){
     g.globalAlpha = grp ? .85 : .45; g.beginPath();
@@ -6131,7 +6706,7 @@ async function lookupBpm(artist, title){
 }
 /* ---------------- v46: the Now Playing colours swirl to the beat.
    Where the beats fall comes from the song's tempo (Deezer), the song position (Spotify) or the microphone. */
-const beatMode = () => ['off', 'tempo', 'spotify', 'mic'].includes(cfg.beatMode) ? cfg.beatMode : 'tempo';
+const beatMode = () => cfg.beatMode === 'off' ? 'off' : cfg.musicSrc === 'spotify' ? 'spotify' : 'tempo';
 const BT = { t0: Date.now(), bpm: 0, src: 'tempo', on: false, playing: false, anims: null, animsAt: 0 };
 const MIC = { st: null, ac: null, an: null, node: null, buf: null, prev: null, hist: [], onsets: [], lastOn: 0, heard: 0, iv: 0, err: '', failAt: 0, busy: false };
 const bpmNow = () => curBpm || BT.bpm;
@@ -6285,6 +6860,7 @@ function applyBeat(){
   setText($('#bbpm'), cfg.debug ? (bpmNow() ? Math.round(bpmNow()) + ' BPM · ' + BT.src : curKey ? 'BPM unknown' : '') : '');
 }
 setInterval(applyBeat, 1000);
+window.pfBeat = () => ({ bpm: bpmNow(), src: beatSource(), t0: BT.t0 });
 function trackChanged(artist, title){
   const key = (artist || '') + '|' + (title || '');
   if(key === curKey) return;
@@ -6410,6 +6986,7 @@ function apply(){
 $('#set').addEventListener('click', () => { $('#dbgopt').checked = !!cfg.debug; });
 $('#save').addEventListener('click', () => { cfg.debug = $('#dbgopt').checked; try { localStorage.setItem('pf', JSON.stringify(cfg)); } catch {} apply(); });
 apply();
+window.pfDebug = apply;
 })();
 </script>
 
@@ -6586,6 +7163,7 @@ $('#save').addEventListener('click', () => setTimeout(officialWarnings, 1500));
 document.addEventListener('placechange', () => setTimeout(officialWarnings, 1000));
 
 /* ---------------- app card: version, updates, start on boot */
+window.pfAppCard = () => appCard();
 async function appCard(){
   if(!isApp()) return;
   $('#appcard').hidden = false;
@@ -6800,6 +7378,7 @@ applyA11y();
 const N = { on: false, idx: -1, peekUntil: 0, touch: 0 };
 const inNightWindow = () => {
   if(!cfg.nightMode || cfg.nightMode === 'off') return false;
+  if(cfg.nightSun && wxData && wxData.daily){ const now = Date.now() - (wxData.at || Date.now()) + Date.parse(wxData.current.time), sr = Date.parse(wxData.daily.sunrise[0]), ss = Date.parse(wxData.daily.sunset[0]); if(sr < ss) return now < sr || now >= ss; }
   const a = hm2m(cfg.nightFrom || '22:30'), b = hm2m(cfg.nightTo || '07:00'), d = new Date(), m = d.getHours() * 60 + d.getMinutes();
   return a !== b && (a < b ? m >= a && m < b : m >= a || m < b);
 };
@@ -6807,8 +7386,9 @@ window.nightActive = () => N.on;
 window.nightDark = () => N.on && cfg.nightMode === 'black' && Date.now() >= N.peekUntil && $('#ring').hidden;
 const blk = $('#nightblk');
 const redIdx = () => { if(N.idx < 0 && window.clockFaceIndex) N.idx = clockFaceIndex('Night (red)'); return N.idx; };
-const clockOpen = () => !$('#clockscr').hidden;
+const clockOpen = () => window.ED ? ED.page === 'night' || ED.page === 'clock' : !$('#clockscr').hidden;
 function redClock(){
+  if(window.ED){ if(!['setup', 'settings'].includes(ED.page)) ED.night(true); return; }
   const red = redIdx(); if(red < 0) return;
   if((cfg.face | 0) !== red && cfg.nightPrevFace === undefined){ cfg.nightPrevFace = cfg.face | 0; cfg.nightWasClock = clockOpen() ? 1 : 0; }
   /* setClockFace also redraws a clock that is already open (it used to keep the old face and stop updating) */
@@ -6823,6 +7403,7 @@ function enterNight(){
 }
 function leaveNight(){
   N.on = false; blk.classList.remove('on'); blk.hidden = true;
+  if(window.ED){ delete cfg.nightPrevFace; delete cfg.nightWasClock; store(); ED.night(false); if(window.dimTick) dimTick(); return; }
   if(cfg.nightPrevFace !== undefined){
     const red = redIdx(), prev = cfg.nightPrevFace | 0, wasClock = !!cfg.nightWasClock;
     delete cfg.nightPrevFace; delete cfg.nightWasClock;
@@ -6835,7 +7416,7 @@ function leaveNight(){
   if(window.dimTick) dimTick();
 }
 function nightTick(){
-  const want = inNightWindow() && $('#setup').hidden;
+  const want = inNightWindow() && $('#setup').hidden && !(window.ED && ED.page === 'setup');
   if(want && !N.on) enterNight();
   else if(!want && N.on) leaveNight();
   /* a face left over from a night that ended while the frame was off or reloading */
@@ -6846,7 +7427,8 @@ function nightTick(){
     if(dark){ if(blk.hidden){ blk.hidden = false; setTimeout(() => blk.classList.add('on'), 40); } else blk.classList.add('on'); } else blk.classList.remove('on');
   } else if(cfg.nightMode === 'red'){
     /* after music or a look around, go back to the red clock once things are quiet again */
-    if(clockOpen()){ if((cfg.face | 0) !== redIdx() && cfg.nightPrevFace === undefined && !$('#dlg').open) redClock(); }   /* a face picked by hand during the night is left alone */
+    if(window.ED){ if(!ED.isNight() && Date.now() - N.touch > 120000 && (ED.page === 'clock' || !isMusicPlaying) && $('#ring').hidden && !awayMode) redClock(); }
+    else if(clockOpen()){ if((cfg.face | 0) !== redIdx() && cfg.nightPrevFace === undefined && !$('#dlg').open) redClock(); }   /* a face picked by hand during the night is left alone */
     else if(!isMusicPlaying && Date.now() - N.touch > 120000 && !$('#dlg').open && $('#ring').hidden && !awayMode) redClock();
   }
   if(window.dimTick) dimTick();
@@ -6854,6 +7436,7 @@ function nightTick(){
 addEventListener('pointerdown', () => { N.touch = Date.now(); }, true);
 blk.addEventListener('pointerdown', e => { e.stopPropagation(); N.peekUntil = Date.now() + 60000; blk.classList.remove('on'); if(window.dimTick) dimTick(); setTimeout(nightTick, 60500); });
 setInterval(nightTick, 20000); setTimeout(nightTick, 3000);
+window.pfNightKick = () => { N.peekUntil = 0; setTimeout(nightTick, 300); };
 
 /* ---------------- PIN lock (only a hash of the PIN is kept) */
 async function hashPin(pin, salt){
@@ -6889,6 +7472,7 @@ function pinPad(title, check){
     d.showModal();
   });
 }
+window.pfUnlock = () => unlock();
 async function unlock(){ if(!locked()) return true; const ok = await pinPad('Enter your PIN', true); if(ok) unlockedUntil = Date.now() + 5 * 60000; return !!ok; }
 /* every way into Settings ends in showModal, every way into setup in openSetup */
 { const dlg = $('#dlg'), sm = dlg.showModal.bind(dlg);
@@ -7239,6 +7823,1047 @@ addEventListener('resize', () => setTimeout(npFit, 300));
 document.addEventListener('wxupdate', () => setTimeout(npFit, 300));
 setInterval(() => { if(isWxView(view) && !document.hidden) npFit(); }, 5000);
 setTimeout(npFit, 1500);
+})();
+</script>
+<script>
+/* =====================================================================
+   v47: Editorial design. Every screen is redrawn as one calm page of
+   paper and ink with a masthead on top: Home, Music (and lyrics),
+   Weather (today, next 24 hours, sun & moon, radar), Clock, Timer &
+   alarm, Calendar, Photos, Settings, setup and the night screen.
+   Light, dark or automatic (dark from sunset to sunrise).
+   The engines underneath (weather, music, calendar, radar, alarms,
+   photos, brightness, night) are the same as before; this layer only
+   reads them and drives them.
+   Photos are optional now (off for new frames), and many settings were
+   replaced by good fixed choices (see normalise()).
+   ===================================================================== */
+(() => {
+const app = isApp();
+const store = () => { try { localStorage.setItem('pf', JSON.stringify(cfg)); } catch {} };
+const z2 = n => String(n).padStart(2, '0');
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const F = (s, o) => tr(s).replace(/\{(\w+)\}/g, (_, k) => o && o[k] != null ? o[k] : '');
+const toast = m => { const t = $('#toast'); if(!t) return; t.textContent = m; t.classList.add('show'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 3600); };
+const tm = d => d.toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' });
+const dayLong = d => d.toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' });
+const musicOn = () => (cfg.musicSrc || 'lastfm') !== 'none';
+const wxOn = () => cfg.showWeather !== false;
+const calOn = () => cfg.showCal !== false && !!cfg.icalUrl;
+const durTxt = ms => { const m = Math.max(0, Math.round(ms / 60000)), h = m / 60 | 0; return h ? F('{h} h {m} min', { h, m: m % 60 }) : F('{m} min', { m }); };
+
+/* ---------------------------------------------------------------- settings that are no longer choices */
+function normalise(){
+  if(!cfg.ed){
+    cfg.ed = 1;
+    if(cfg.textSize !== undefined && cfg.textSize !== 'auto') cfg.textSize = +cfg.textSize > 1.05 ? 1.2 : (app ? 'auto' : 1);
+    cfg.beatMode = cfg.beatMode === 'off' || (cfg.beat === false && !cfg.beatMode) ? 'off' : 'on';
+    /* clock faces: the old list had 12, the new one keeps 5 of them and adds Editorial */
+    const OLD = ['Minimal', 'Analog', 'Stacked', 'Rings', 'Words', 'Flip', 'Binary', 'Daylight', 'Tape', 'Dot matrix', 'Aura', 'Night (red)'];
+    const ni = cfg.face !== undefined && window.clockFaceIndex ? clockFaceIndex(OLD[cfg.face | 0]) : -1;
+    cfg.face = ni > 0 ? ni : 0;
+    delete cfg.nightPrevFace; delete cfg.nightWasClock;
+    if(cfg.appearance === undefined) cfg.appearance = 'auto';
+    /* photos: frames that already have photos keep showing them */
+    if(cfg.showPhotos === undefined){
+      cfg.showPhotos = false;
+      if(cfg.setup && window.photoStore) photoStore.count().then(n => { if(n){ cfg.showPhotos = true; store(); refreshNav(); } }).catch(() => {});
+    }
+  }
+  if(cfg.dimMode === 'camera' || cfg.dimMode === 'schedule') cfg.dimMode = app ? 'sensor' : 'sun';
+  if(cfg.dimMode === 'sensor' && !app) cfg.dimMode = 'sun';
+  if(cfg.beatMode !== 'off') cfg.beatMode = 'on';
+  delete cfg.perf;
+  Object.assign(cfg, { wxProvider: 'om', autoMusic: true, musicDelay: 3, autoWeather: true, idleWx: 2, trans: 'fade', fade: 2.4, pairPortraits: true, keepPhotos: true,
+    showExif: true, potd: false, tilePotd: 'photos', themeMatch: false, homeBg: 'ambient', seasonal: true, nameDays: true, wxWarn: true, edgeSwipe: true, dynViews: true,
+    timelapse: false, elevateClock: false, live: 50 });
+  cfg.windU = cfg.tempU === 'f' ? 'mph' : 'kmh';
+  if(cfg.showPhotos === undefined) cfg.showPhotos = false;
+  if(!['light', 'dark', 'auto'].includes(cfg.appearance)) cfg.appearance = 'auto';
+  if(!(+cfg.fm >= 5)) cfg.fm = 15;
+  store();
+}
+normalise();
+applyPerf(); applyFade(); if(window.applyA11y) applyA11y();
+
+/* ---------------------------------------------------------------- light / dark */
+const sunNow = () => {
+  if(!wxData || !wxData.daily) return null;
+  const now = Date.now() - (wxData.at || Date.now()) + Date.parse(wxData.current.time), sr = Date.parse(wxData.daily.sunrise[0]), ss = Date.parse(wxData.daily.sunset[0]);
+  return sr < ss ? { now, sr, ss } : null;
+};
+function isDark(){
+  if(cfg.appearance === 'dark') return true;
+  if(cfg.appearance === 'light') return false;
+  const s = sunNow(); if(s) return s.now < s.sr || s.now >= s.ss;
+  const h = new Date().getHours(); return h < 7 || h >= 19;
+}
+let metaTc = document.querySelector('meta[name=theme-color]');
+if(!metaTc){ metaTc = document.createElement('meta'); metaTc.name = 'theme-color'; document.head.appendChild(metaTc); }
+function theme(){
+  const d = isDark();
+  document.body.classList.toggle('ed-dark', d);
+  metaTc.content = d ? '#121211' : '#f2efe8';
+}
+
+/* ---------------------------------------------------------------- the page */
+const svg = (p, vb = '0 0 24 24') => `<svg viewBox="${vb}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const I_SET = svg('<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>');
+const I_PREV = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 6v12L9.5 12z"/><rect x="5.6" y="6" width="2.4" height="12"/></svg>';
+const I_NEXT = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 6v12l8.5-6z"/><rect x="16" y="6" width="2.4" height="12"/></svg>';
+const I_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg>';
+const I_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5v14l12-7z"/></svg>';
+const I_DISC = svg('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/>');
+
+const HTML = `
+<header class="em">
+  <div class="em-b"><b>PHOTO FRAME</b><span class="em-s" data-nt></span></div>
+  <nav aria-label="Screens">
+    <button type="button" data-go="home">Home</button><button type="button" data-go="music">Music</button><button type="button" data-go="weather">Weather</button><button type="button" data-go="clock">Clock</button><button type="button" data-go="calendar">Calendar</button><button type="button" data-go="photos">Photos</button>
+    <button type="button" class="em-set" data-go="settings" aria-label="Settings">${I_SET}</button>
+  </nav>
+</header>
+<div class="eps">
+<section class="ep" data-p="home">
+  <div class="eh-top">
+    <button type="button" class="eh-time" data-go="clock"><span class="eh-t" data-nt>--:--</span><span class="eh-d" data-nt></span></button>
+    <button type="button" class="eh-wx" data-go="weather"><span class="eh-wl"><span class="eh-tp" data-nt></span><span class="etag" data-nt></span></span><span class="eh-sum" data-nt></span></button>
+  </div>
+  <div class="eh-cols grid4">
+    <button type="button" class="cell" data-c="hours" data-go="weather" data-w="hours"><span class="elab">Next hours</span><span class="kv num" data-nt></span></button>
+    <button type="button" class="cell" data-c="music" data-go="music"><span class="elab">Now playing</span><span class="ec-ti" data-nt></span><span class="ec-ar ell" data-nt></span><span class="ebar"><i></i></span></button>
+    <button type="button" class="cell" data-c="cal" data-go="calendar"><span class="elab">Agenda</span><span class="ec-ag" data-nt></span></button>
+    <button type="button" class="cell" data-c="wall" data-go="photos"><span class="elab">On the wall</span><img class="ec-img" alt=""><span class="ec-cap ell" data-nt></span></button>
+    <button type="button" class="cell" data-c="today" data-go="weather" data-w="sky"><span class="elab">Today</span><span class="kv num" data-nt></span></button>
+  </div>
+</section>
+<section class="ep" data-p="music">
+  <div class="emu">
+    <div class="emu-art"><div class="emu-ph">${I_DISC}</div></div>
+    <div class="emu-i">
+      <span class="elab emu-l" data-nt></span>
+      <h1 class="emu-ti" data-nt></h1>
+      <span class="emu-ar ell" data-nt></span>
+      <span class="emu-al ell" data-nt></span>
+      <div class="emu-pr"><span class="ebar"><i></i></span><span class="emu-tm" data-nt><span></span><span></span></span></div>
+      <div class="emu-ctl">
+        <button type="button" class="eb sq" data-mc="prev" aria-label="Previous song">${I_PREV}</button><button type="button" class="eb sq inv" data-mc="play" aria-label="Pause">${I_PAUSE}</button><button type="button" class="eb sq" data-mc="next" aria-label="Next song">${I_NEXT}</button>
+        <button type="button" class="eb" data-mc="ly">Lyrics</button>
+      </div>
+      <div class="emu-ft grid4" style="--n:2;border-top:1px solid var(--e-rule)">
+        <div class="cell emu-beat"><span class="elab">To the beat</span><span class="emu-bt"><span class="ebars"><i></i><i></i><i></i><i></i></span><span class="ell" data-nt></span></span></div>
+        <div class="cell emu-hist"><span class="elab">Played before</span><span class="emu-h ell" data-nt></span><span class="emu-h ell" data-nt></span></div>
+      </div>
+    </div>
+  </div>
+  <div class="ely">
+    <div class="ely-l"><img class="ely-img" alt=""><span class="ely-ti" data-nt></span><span class="ely-ar" data-nt></span><span class="ebar"><i></i></span><button type="button" class="eb" data-mc="song">Back to the song</button></div>
+    <div class="ely-r"><span class="elab">Lyrics</span><div class="ely-body"></div><span class="ely-src">Lyrics from LRCLIB</span></div>
+  </div>
+</section>
+<section class="ep" data-p="weather">
+  <nav class="ew-tabs" aria-label="Weather pages"><button type="button" data-w="today">Today</button><button type="button" data-w="hours">Next 24 hours</button><button type="button" data-w="sky">Sun &amp; moon</button><button type="button" data-w="radar">Radar</button></nav>
+  <div class="ew" data-w="today">
+    <div class="ewt-top"><div class="ewt-t"><span class="eh" data-nt></span><span class="etag" data-nt></span></div><div class="ewt-r"><h1 data-nt></h1><span class="ewt-w" data-nt></span></div></div>
+    <div class="ewt-stats grid4">
+      <div class="cell"><span class="elab">Feels like</span><span class="big" data-nt></span></div>
+      <div class="cell"><span class="elab">High / low</span><span class="big" data-nt></span></div>
+      <div class="cell"><span class="elab">Wind</span><span class="big" data-nt></span></div>
+      <div class="cell"><span class="elab">Humidity</span><span class="big" data-nt></span></div>
+    </div>
+    <div class="ewt-h" data-nt></div>
+  </div>
+  <div class="ew ewh" data-w="hours">
+    <h1 data-nt></h1>
+    <figure class="ewh-fig"><div class="ewh-svg"></div><div class="ewh-ax" data-nt></div></figure>
+    <div class="grid4">
+      <div class="cell"><span class="elab">Highest</span><b data-nt></b></div>
+      <div class="cell"><span class="elab">Lowest</span><b data-nt></b></div>
+      <div class="cell"><span class="elab">Rain</span><b data-nt></b></div>
+      <div class="cell"><span class="elab">Mostly</span><b data-nt></b></div>
+    </div>
+  </div>
+  <div class="ew" data-w="sky">
+    <div class="ews">
+      <section><span class="elab">Sun</span><h2 data-nt></h2><svg class="ews-sun" role="img"></svg><div class="kv l" data-nt></div></section>
+      <section><span class="elab">Moon</span><h2 data-nt></h2><svg class="ews-moon" viewBox="0 0 170 170" role="img"></svg><div class="kv l" data-nt></div></section>
+    </div>
+  </div>
+  <div class="ew" data-w="radar">
+    <div class="ewr">
+      <div class="ewr-map"><span class="ewr-pin"></span><span class="ewr-pl" data-nt></span></div>
+      <div class="ewr-side">
+        <span class="elab">Now showing</span><span class="eh num" data-nt></span><p data-nt></p>
+        <div><span class="ebar"><i></i></span><div class="ewr-rng" data-nt><span></span><span></span></div></div>
+        <button type="button" class="eb" data-rp>Pause</button>
+        <div class="ewr-lg"><span class="elab">Rain</span><span><i style="opacity:.35"></i>Light rain</span><span><i style="opacity:.65"></i>Moderate</span><span><i></i>Heavy</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="enodata" hidden>Weather data is loading…</div>
+</section>
+<section class="ep" data-p="clock">
+  <div class="eck-stage"></div>
+  <div class="eck-ft"><nav class="eck-nav" aria-label="Clock faces"></nav><div><button type="button" class="eb" data-go="timer" data-t="timer">Timer</button><button type="button" class="eb" data-go="timer" data-t="alarm">Alarm</button></div></div>
+</section>
+<section class="ep" data-p="timer">
+  <div class="eti">
+    <section>
+      <span class="elab">Timer</span><span class="eti-big" data-nt></span>
+      <div class="eti-pre"><button type="button" data-m="1">1 min</button><button type="button" data-m="5">5 min</button><button type="button" data-m="10">10 min</button><button type="button" data-m="15">15 min</button><button type="button" data-m="30">30 min</button></div>
+      <button type="button" class="eb inv" data-tx="start">Start timer</button>
+    </section>
+    <section>
+      <span class="elab">Alarm</span>
+      <label><span style="position:absolute;left:-9999px">Alarm time</span><input class="eti-al" type="time" value="07:00"></label>
+      <div class="eseg"><button type="button" data-r="1">Every day</button><button type="button" data-r="0">Just once</button></div>
+      <span class="eti-note" data-nt></span>
+      <div class="eti-acts"><button type="button" class="eb" data-tx="off">Turn off</button><button type="button" class="eb acc" data-tx="save">Save alarm</button></div>
+    </section>
+  </div>
+</section>
+<section class="ep" data-p="calendar">
+  <div class="eca">
+    <div class="eca-l"><span class="elab">Today</span><span class="eca-n" data-nt></span><span class="eca-m" data-nt></span><span class="eca-w" data-nt></span><div class="eca-up"><span class="elab">Coming up</span><span data-nt></span></div></div>
+    <div class="eca-r" data-nt></div>
+  </div>
+</section>
+<section class="ep" data-p="photos">
+  <div class="eph">
+    <div class="eph-img"><img alt=""><img alt="" hidden></div>
+    <div class="eph-side">
+      <span class="elab" data-nt></span><span class="eph-ti" data-nt></span><span class="eph-when" data-nt></span>
+      <div class="kv" data-nt></div>
+      <div class="eph-acts"><button type="button" class="eb" data-pa="fav">Favourite</button><button type="button" class="eb" data-pa="hide">Hide</button><button type="button" class="eb inv" data-pa="pause">Pause slideshow</button></div>
+    </div>
+    <div class="eph-empty" hidden><p>No photos yet. Choose a folder, or pick a batch of photos if your tablet only lets you pick files.</p><button type="button" class="eb inv" data-pa="pick">Choose photos…</button></div>
+  </div>
+</section>
+<section class="ep" data-p="settings">
+  <div class="ese">
+    <div class="ese-l">
+      <input class="ein" type="search" placeholder="Search settings" aria-label="Search settings" data-ss>
+      <nav class="ese-nav" aria-label="Settings sections"></nav>
+      <div class="ese-ap"><span class="elab">Appearance</span><div class="eseg" data-ap><button type="button" data-v="light">Light</button><button type="button" data-v="dark">Dark</button><button type="button" data-v="auto">Auto</button></div><small>Auto: dark from sunset to sunrise.</small></div>
+    </div>
+    <div class="ese-r"></div>
+  </div>
+</section>
+<section class="ep" data-p="setup"><div class="esu"></div></section>
+<section class="ep" data-p="night"><div class="eni"><span class="eni-t" data-nt></span><div class="eni-l"></div><div class="eni-r"><span data-nt></span><span data-nt></span></div></div></section>
+</div>`;
+const root = document.createElement('div'); root.id = 'ed'; root.innerHTML = HTML;
+document.body.appendChild(root);
+document.body.classList.add('ed'); if(window.DEMO) document.body.classList.add('ed-demo');
+const q = s => root.querySelector(s), qa = s => [...root.querySelectorAll(s)];
+const put = (e, s) => { s = s == null ? '' : String(s); if(e && e._t !== s){ e._t = s; e.textContent = s; } };
+const html = (e, s) => { if(e && e._h !== s){ e._h = s; e.innerHTML = s; } };
+const pg = p => q('.ep[data-p="' + p + '"]');
+theme();
+
+/* the parts of the old screens that are reused as they are */
+const art = $('#bart'), artv = $('#bartv');
+q('.emu-art').append(art, artv);
+q('.ely-body').appendChild($('#lybody'));
+const rmap = q('.ewr-map');
+rmap.prepend($('#rbase'), $('#rrain'), $('#rmsg'));
+q('.eck-stage').appendChild($('#ck-face'));
+['#home', '#clockscr', '#setup'].forEach(s => { const e = $(s); if(e){ e.hidden = true; e.classList.remove('on'); } });
+
+/* ---------------------------------------------------------------- moving between screens */
+const ED = window.ED = { page: '', wsub: 'today', prev: 'home' };
+const WV = { today: 'weather', hours: 'hourly', sky: 'sun', radar: 'radar' };
+let INT = false;
+const svOld = setView;
+setView = function(v){
+  const r = svOld.apply(this, arguments);
+  if(!INT) fromView();
+  return r;
+};
+/* something else changed the view (music started, a sky event, a key): follow it */
+function fromView(){
+  if(['settings', 'setup', 'timer'].includes(ED.page)) return;
+  if(ED.page === 'night' && window.nightActive && nightActive() && view !== 'music') return;
+  if(view === 'music') show(musicOn() ? 'music' : 'home');
+  else if(isWxView(view)){ ED.wsub = view === 'hourly' ? 'hours' : view === 'sun' || view === 'moon' ? 'sky' : view === 'radar' ? 'radar' : 'today'; show(wxOn() ? 'weather' : 'home'); }
+  else if(view === 'photos' && ['music', 'weather'].includes(ED.page)) show('home');
+}
+function engine(p){
+  INT = true;
+  try {
+    if(p === 'music'){ if(view !== 'music') svOld('music', true); }
+    else if(p === 'weather'){ if(view !== WV[ED.wsub]) svOld(WV[ED.wsub], true); }
+    else if(view !== 'photos') svOld('photos', true);
+  } finally { INT = false; }
+}
+function show(p){
+  if(p === 'photos' && !cfg.showPhotos) p = 'home';
+  if(p === 'music' && !musicOn()) p = 'home';
+  if(p === 'weather' && !wxOn()) p = 'home';
+  if(p === 'calendar' && !calOn() && ED.page !== 'settings') p = 'home';
+  const was = ED.page;
+  if(p !== 'night' && p !== 'setup') ED.prev = p;
+  ED.page = p;
+  engine(p);
+  if(p !== 'music' && lyOn) toggleLyrics(false);
+  root.dataset.p = p; document.body.dataset.edp = p;
+  qa('.ep').forEach(s => s.classList.toggle('on', s.dataset.p === p));
+  qa('.em nav [data-go]').forEach(b => b.classList.toggle('on', b.dataset.go === p || (p === 'timer' && b.dataset.go === 'clock')));
+  if(p === 'clock') clockEnter();
+  if(p === 'weather') wxTabs();
+  if(p === 'settings' && was !== 'settings') setOpen();
+  if(p === 'photos') photoShow();
+  render(true);
+}
+async function go(p, o = {}){
+  if((p === 'settings' || p === 'setup') && window.pfUnlock && !(await pfUnlock())) return;
+  if(p === 'weather' && o.w) ED.wsub = o.w;
+  if(p === 'music') pg('music').classList.toggle('lyr', !!o.lyr);
+  if(p === 'setup') return setupOpen(o.step || 0);
+  if(p === 'music' && o.lyr && !lyOn) { show('music'); toggleLyrics(true); return; }
+  show(p);
+}
+ED.go = go; ED.show = show;
+ED.night = on => {
+  if(on){ if(ED.page !== 'night' && ED.page !== 'setup'){ show('night'); } }
+  else if(ED.page === 'night') show('home');
+};
+ED.isNight = () => ED.page === 'night';
+ED.openSetup = i => go('setup', { step: i || 0 });
+window.openHome = () => { if(ED.page !== 'setup') show('home'); };
+window.openSetup = () => go('setup');
+window.openClock = () => { if(ED.page !== 'setup') show('clock'); };
+window.setupShow = i => setupOpen(i || 0);
+window.setupStep = () => SU.n;
+window.setupCommit = () => suCommit(false);
+
+root.addEventListener('click', e => {
+  const b = e.target.closest('[data-go]');
+  if(!b || !root.contains(b)) return;
+  if(b.dataset.t) TI.focus = b.dataset.t;
+  if(b.dataset.s) SECT = b.dataset.s;
+  go(b.dataset.go, { w: b.dataset.w });
+});
+function refreshNav(){
+  const vis = { music: musicOn(), weather: wxOn(), calendar: calOn(), photos: !!cfg.showPhotos };
+  qa('.em nav [data-go]').forEach(b => { if(b.dataset.go in vis) b.hidden = !vis[b.dataset.go]; });
+  if(['music', 'weather', 'calendar', 'photos'].includes(ED.page) && !vis[ED.page]) show('home');
+  if(cfg.showPhotos && photos.length && idx < 0) window.go(1);
+}
+ED.refreshNav = refreshNav;
+
+/* swipes: photos change the photo, weather moves between its pages, an edge swipe moves between screens */
+let sx = 0, sy = 0, st0 = 0;
+root.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; st0 = Date.now(); }, { passive: true });
+root.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+  if(Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx) * .6 || Date.now() - st0 > 900) return;
+  if(e.target.closest('input,.ely-body,.eca-r,.ese,.esu,.eck-nav,.ew-tabs')) return;
+  const edge = sx < 40 || sx > innerWidth - 40;
+  if(!edge && ED.page === 'photos' && photos.length){ window.go(dx < 0 ? 1 : -1); return; }
+  if(!edge && ED.page === 'weather'){ const o = ['today', 'hours', 'sky', 'radar'], i = o.indexOf(ED.wsub); ED.wsub = o[(i + (dx < 0 ? 1 : 3)) % 4]; show('weather'); return; }
+  if(!edge && ED.page === 'clock'){ faceStep(dx < 0 ? 1 : -1); return; }
+  if(!['home', 'music', 'weather', 'clock', 'calendar', 'photos'].includes(ED.page)) return;
+  const tabs = qa('.em nav [data-go]').filter(b => !b.hidden && b.dataset.go !== 'settings').map(b => b.dataset.go), i = Math.max(0, tabs.indexOf(ED.page));
+  go(tabs[(i + (dx < 0 ? 1 : tabs.length - 1)) % tabs.length]);
+}, { passive: true });
+window.screenSwipe = () => false;
+
+/* ---------------------------------------------------------------- weather words */
+const kind = c => c >= 95 ? 'storm' : (c >= 71 && c <= 77) || c === 85 || c === 86 ? 'snow' : c >= 51 && c <= 57 ? 'drizzle' : (c >= 61 && c <= 67) || (c >= 80 && c <= 82) ? 'rain' : c === 45 || c === 48 ? 'fog' : c >= 2 ? 'cloud' : 'clear';
+const isWet = k => k === 'rain' || k === 'drizzle' || k === 'snow' || k === 'storm';
+const WETU = { rain: 'Rain', drizzle: 'Drizzle', snow: 'Snow', storm: 'Thunderstorms' }, WETL = { rain: 'rain', drizzle: 'drizzle', snow: 'snow', storm: 'thunderstorms' };
+const KNAME = { clear: 'Clear', cloud: 'Cloudy', fog: 'Foggy', drizzle: 'Drizzle', rain: 'Rain', snow: 'Snow', storm: 'Storms' };
+const hh = it => hmFmt(it.time.slice(11, 16));
+const wetAt = it => isWet(kind(it.code)) || it.precip >= 60;
+function sentence(){
+  const up = getUpcoming24h(); if(!up.length) return '';
+  const k0 = kind(up[0].code);
+  let s1;
+  if(wetAt(up[0])){
+    const j = up.findIndex((it, i) => i > 0 && !isWet(kind(it.code)) && it.precip < 40);
+    const w = WETU[isWet(k0) ? k0 : 'rain'];
+    s1 = j > 0 ? F('{w} until about {t}, then dry.', { w: tr(w), t: hh(up[j]) }) : F('{w} for the rest of the day.', { w: tr(w) });
+  } else {
+    const j = up.slice(0, 12).findIndex(wetAt);
+    s1 = j > 0 ? F('Dry for now; {w} likely from {t}.', { w: tr(WETL[isWet(kind(up[j].code)) ? kind(up[j].code) : 'rain']), t: hh(up[j]) })
+      : tr(k0 === 'clear' ? 'Clear skies for the next hours.' : k0 === 'fog' ? 'Foggy, but no rain on the way.' : 'Dry for the next hours.');
+  }
+  const next = up.slice(0, 16), mn = next.reduce((a, b) => b.temp < a.temp ? b : a), mx = next.reduce((a, b) => b.temp > a.temp ? b : a);
+  const s2 = mn !== next[0] && mn.ts - next[0].ts >= 3 * 3600e3 ? F('Coldest around {t}, {v}°.', { t: hh(mn), v: mn.temp }) : mx !== next[0] ? F('Warmest around {t}, {v}°.', { t: hh(mx), v: mx.temp }) : '';
+  return (s1 + ' ' + s2).trim();
+}
+const COMP = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
+const comp = deg => { if(deg == null || isNaN(deg)) return ''; const c = COMP[Math.round(((+deg % 360) + 360) % 360 / 22.5) % 16]; return LANG === 'hu' && typeof HU_COMP !== 'undefined' ? HU_COMP[c] || c : c; };
+const condTag = c => tr(W(c));
+const warnList = () => (window.pfWarn ? pfWarn() : []) || [];
+
+/* ---------------------------------------------------------------- music bits */
+const HIST = (() => { try { return JSON.parse(localStorage.getItem('pf-ed-hist') || '[]'); } catch { return []; } })();
+let lastSong = '';
+function songWatch(){
+  const t = curT, k = t ? t.artist + '|' + t.name : '';
+  if(!k || k === lastSong) return;
+  if(lastSong){ const [a, n] = lastSong.split('|'); if(!HIST.length || HIST[0].k !== lastSong){ HIST.unshift({ k: lastSong, n, a }); HIST.length = Math.min(HIST.length, 6); try { localStorage.setItem('pf-ed-hist', JSON.stringify(HIST)); } catch {} } }
+  lastSong = k;
+}
+const mmss = ms => { const s = Math.max(0, Math.round(ms / 1000)); return (s / 60 | 0) + ':' + z2(s % 60); };
+function songProgress(){
+  const sp = !$('#bprog') || $('#bprog').hidden ? null : { w: parseFloat($('#bp-fill').style.width) || 0, a: $('#bp-el').textContent, b: $('#bp-rem').textContent };
+  if(sp) return sp;
+  if(started && isMusicPlaying) return { w: -1, a: mmss(Date.now() - started), b: '' };
+  return null;
+}
+const spCtl = () => !!$('#bctl') && !$('#bctl').hidden;
+
+/* ---------------------------------------------------------------- render */
+let lastMin = -1, chartKey = '', skyKey = '';
+function stamp(){
+  const d = new Date(), p = ED.page, city = (CITY.name || '').split(',')[0];
+  const nd = window.pfSeason ? pfSeason.nd() : '', hol = window.pfSeason ? pfSeason.hol(d) : '';
+  let s = '';
+  if(p === 'home') s = [city, hol || (nd ? F('Name day: {n}', { n: nd }) : '')].filter(Boolean).join(' · ');
+  else if(p === 'weather') s = [city, wxData && wxData.at ? F('updated {t}', { t: tm(new Date(wxData.at)) }) : ''].filter(Boolean).join(' · ');
+  else if(p === 'clock') s = dayLong(d);
+  else if(p === 'timer') s = tr('Timer & alarm');
+  else if(p === 'calendar') s = tr('Next two weeks');
+  else if(p === 'photos') s = tr(paused ? 'Slideshow paused' : 'Slideshow') + ' · ' + tm(d);
+  else if(p === 'settings') s = tr('Settings · changes apply straight away');
+  else s = dayLong(d) + ' · ' + tm(d);
+  put(q('.em-s'), s);
+}
+function render(force){
+  if(document.hidden && !force) return;
+  const d = new Date();
+  if(d.getMinutes() !== lastMin){ lastMin = d.getMinutes(); force = true; theme(); }
+  songWatch();
+  stamp();
+  const p = ED.page;
+  if(p === 'home') rHome(d);
+  else if(p === 'music') rMusic();
+  else if(p === 'weather') rWeather(force);
+  else if(p === 'timer') rTimer();
+  else if(p === 'calendar' && (force || d.getSeconds() % 20 === 0)) rCal(d);
+  else if(p === 'photos') rPhotoSide();
+  else if(p === 'night') rNight(d);
+  else if(p === 'settings' && d.getSeconds() % 2 === 0) setLive();
+}
+setInterval(render, 1000);
+document.addEventListener('wxupdate', () => { chartKey = skyKey = ''; theme(); render(true); });
+document.addEventListener('visibilitychange', () => { if(!document.hidden) render(true); });
+addEventListener('resize', () => { chartKey = skyKey = ''; clearTimeout(ED._rz); ED._rz = setTimeout(() => render(true), 250); });
+
+/* Home */
+function rHome(d){
+  const hp = pg('home');
+  put(hp.querySelector('.eh-t'), HH(d) + ':' + z2(d.getMinutes()));
+  put(hp.querySelector('.eh-d'), d.toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' }));
+  const top = hp.querySelector('.eh-top'), wx = hp.querySelector('.eh-wx');
+  wx.hidden = !wxOn(); top.classList.toggle('nowx', !wxOn());
+  if(wxOn() && wxData){
+    const c = wxData.current, w = warnList()[0];
+    put(hp.querySelector('.eh-tp'), Math.round(cU(c.temperature_2m)) + '°');
+    put(hp.querySelector('.eh-wl .etag'), condTag(c.weather_code));
+    html(hp.querySelector('.eh-sum'), (w ? '<span class="eh-warn">' + esc(tr(w.t)) + '.</span> ' : '') + esc(sentence()));
+  }
+  const cols = { hours: wxOn() && !!wxData, music: musicOn(), cal: calOn(), wall: !!cfg.showPhotos, today: !cfg.showPhotos };
+  let n = 0; qa('.eh-cols [data-c]').forEach(c => { c.hidden = !cols[c.dataset.c]; if(!c.hidden) n++; });
+  hp.querySelector('.eh-cols').style.setProperty('--n', Math.max(1, n));
+  if(cols.hours){
+    const up = getUpcoming24h().slice(1, 5);
+    html(hp.querySelector('[data-c=hours] .kv'), up.map(it => '<span>' + esc(hh(it)) + '</span><span>' + it.temp + '°</span>').join(''));
+  }
+  if(cols.music){
+    const t = curT, on = isMusicPlaying && t;
+    put(hp.querySelector('.ec-ti'), on ? t.name : tr('Nothing playing'));
+    put(hp.querySelector('.ec-ar'), on ? [t.artist, t.album].filter(Boolean).join(' · ') : '');
+    const pr = on ? songProgress() : null, bar = hp.querySelector('[data-c=music] .ebar');
+    bar.hidden = !(pr && pr.w >= 0); if(pr && pr.w >= 0) bar.firstChild.style.width = pr.w + '%';
+  }
+  if(cols.cal) html(hp.querySelector('.ec-ag'), agendaHtml(d));
+  if(cols.wall){
+    const img = hp.querySelector('.ec-img'), cur = window.curShown && curShown[0], u = window.curDisp || '';
+    if(u && img.getAttribute('src') !== u) img.src = u;
+    if(!u) img.removeAttribute('src');
+    put(hp.querySelector('.ec-cap'), cur ? photoTitle(cur) + (cur.exif && cur.exif.model ? ' · ' + cur.exif.model : '') : photos.length ? '' : tr('No photos chosen yet'));
+  }
+  if(cols.today){
+    const rows = [];
+    if(wxData){ rows.push([tr('Sunrise'), hmFmt(wxData.daily.sunrise[0].slice(11, 16))], [tr('Sunset'), hmFmt(wxData.daily.sunset[0].slice(11, 16))]); }
+    const a = cfg.alarm; rows.push([tr('Alarm'), a && a.on ? hmFmt(a.time) : tr('Off')]);
+    try { rows.push([tr('Moon'), Math.round(calcMoon(new Date()).illum * 100) + '%']); } catch {}
+    html(hp.querySelector('[data-c=today] .kv'), rows.map(r => '<span>' + esc(r[0]) + '</span><span>' + esc(r[1]) + '</span>').join(''));
+  }
+}
+function agendaHtml(d){
+  if(!window.pfCal) return '';
+  if(pfCal.err()) return '<span class="ec-none">' + esc(tr(pfCal.err())) + '</span>';
+  const d0 = new Date(d); d0.setHours(0, 0, 0, 0);
+  const d1 = new Date(d0); d1.setDate(d1.getDate() + 1); const d2 = new Date(d1); d2.setDate(d2.getDate() + 1);
+  const ev = pfCal.ev(), today = ev.filter(e => e.end > d && e.start < d1).slice(0, 2), tom = ev.filter(e => e.start >= d1 && e.start < d2).slice(0, 2);
+  const row = e => '<span class="ec-ev"><i>' + esc(tr(pfCal.evTime(e))) + '</i><span>' + esc(e.title) + '</span></span>';
+  let h = today.length ? today.map(row).join('') : '<span class="ec-none">' + esc(tr('Nothing more today')) + '</span>';
+  if(tom.length) h += '<span class="ec-sub">' + esc(tr('Tomorrow')) + '</span>' + tom.map(row).join('');
+  return h;
+}
+
+/* Music */
+function rMusic(){
+  const mp = pg('music'), t = curT, ly = mp.classList.contains('lyr');
+  const lbl = $('#blbl').textContent.trim(), title = (t && t.name) || $('#bti').textContent, artist = (t && t.artist) || $('#bartist').textContent;
+  const src = cfg.musicSrc === 'spotify' && spCtl() ? 'Spotify' : cfg.musicSrc === 'spotify' ? 'Spotify' : 'Last.fm';
+  const pr = isMusicPlaying ? songProgress() : null;
+  if(!ly){
+    put(mp.querySelector('.emu-l'), (lbl ? tr(lbl) : tr('Now playing')) + ' · ' + src.toUpperCase());
+    const ti = mp.querySelector('.emu-ti'), n = (title || '').length;
+    put(ti, title); ti.style.setProperty('--fs', n > 34 ? 56 : n > 20 ? 72 : n > 12 ? 88 : 104);
+    put(mp.querySelector('.emu-ar'), artist);
+    put(mp.querySelector('.emu-al'), (t && t.album) || $('#balb').textContent);
+    mp.querySelector('.emu-ph').hidden = !art.hidden;
+    const box = mp.querySelector('.emu-pr'); box.hidden = !pr; box.classList.toggle('nobar', !(pr && pr.w >= 0));
+    if(pr){ if(pr.w >= 0) box.querySelector('.ebar i').style.width = pr.w + '%'; const s = box.querySelectorAll('.emu-tm span'); put(s[0], pr.a); put(s[1], pr.b.replace(/^-/, '−')); }
+    const ctl = spCtl(); mp.querySelectorAll('[data-mc=prev],[data-mc=play],[data-mc=next]').forEach(b => { b.hidden = !ctl; });
+    if(ctl){ const playing = ($('#bc-play').getAttribute('aria-label') || '') === 'Pause', pb = mp.querySelector('[data-mc=play]'); if(pb._p !== playing){ pb._p = playing; pb.innerHTML = playing ? I_PAUSE : I_PLAY; pb.setAttribute('aria-label', playing ? 'Pause' : 'Play'); } }
+    mp.querySelector('[data-mc=ly]').hidden = !t;
+    beatUi(mp);
+    const hs = mp.querySelectorAll('.emu-h'), list = HIST.filter(h => h.k !== lastSong).slice(0, 2);
+    mp.querySelector('.emu-hist').hidden = !list.length;
+    hs.forEach((e, i) => put(e, list[i] ? list[i].n + ' — ' + list[i].a : ''));
+  } else {
+    const im = mp.querySelector('.ely-img'); if(!art.hidden && art.src && im.getAttribute('src') !== art.src) im.src = art.src; if(art.hidden) im.removeAttribute('src');
+    put(mp.querySelector('.ely-ti'), title); put(mp.querySelector('.ely-ar'), artist);
+    const bar = mp.querySelector('.ely-l .ebar'); bar.hidden = !(pr && pr.w >= 0); if(pr && pr.w >= 0) bar.firstChild.style.width = pr.w + '%';
+  }
+}
+function beatUi(mp){
+  const cell = mp.querySelector('.emu-beat'), b = window.pfBeat ? pfBeat() : null, on = cfg.beatMode !== 'off' && b;
+  cell.hidden = !on; if(!on) return;
+  const bars = cell.querySelector('.ebars'), run = isMusicPlaying && b.bpm > 0 && !calm();
+  if(run){
+    const per = 60000 / b.bpm, dur = per * 4, off = ((Date.now() - b.t0) % dur + dur) % dur;
+    if(Math.abs((bars._bpm || 0) - b.bpm) > .5 || !bars.classList.contains('go')){ bars._bpm = b.bpm; bars.style.setProperty('--bd', (dur / 1000).toFixed(3) + 's'); bars.style.setProperty('--bo', (-off / 1000).toFixed(3) + 's'); bars.classList.remove('go'); void bars.offsetWidth; bars.classList.add('go'); }
+  } else bars.classList.remove('go');
+  put(cell.querySelector('.emu-bt>span:last-child'), !isMusicPlaying ? tr('Waiting for music') : b.bpm ? F('{n} BPM · {s}', { n: Math.round(b.bpm), s: tr(b.src === 'spotify' ? 'following Spotify' : 'following the tempo') }) : tr('Tempo unknown'));
+}
+root.addEventListener('click', e => {
+  const b = e.target.closest('[data-mc]'); if(!b) return;
+  const a = b.dataset.mc;
+  if(a === 'prev') $('#bc-prev').click();
+  else if(a === 'next') $('#bc-next').click();
+  else if(a === 'play') $('#bc-play').click();
+  else if(a === 'ly'){ pg('music').classList.add('lyr'); toggleLyrics(true); render(true); }
+  else if(a === 'song'){ pg('music').classList.remove('lyr'); toggleLyrics(false); render(true); }
+});
+
+/* Weather */
+function wxTabs(){ qa('.ew-tabs [data-w]').forEach(b => b.classList.toggle('on', b.dataset.w === ED.wsub)); qa('.ew[data-w]').forEach(s => s.classList.toggle('on', s.dataset.w === ED.wsub)); }
+root.querySelector('.ew-tabs').addEventListener('click', e => { const b = e.target.closest('[data-w]'); if(!b) return; ED.wsub = b.dataset.w; show('weather'); });
+function rWeather(force){
+  const wp = pg('weather'), none = !wxData;
+  wp.querySelector('.enodata').hidden = !none; qa('.ew').forEach(s => { if(none) s.classList.remove('on'); }); if(none) return;
+  wxTabs();
+  if(ED.wsub === 'today') rToday(wp);
+  else if(ED.wsub === 'hours') rHours(wp, force);
+  else if(ED.wsub === 'sky') rSky(wp, force);
+  else rRadar(wp);
+}
+function rToday(wp){
+  const s = wp.querySelector('.ew[data-w=today]'), c = wxData.current, d = wxData.daily;
+  put(s.querySelector('.ewt-t .eh'), Math.round(cU(c.temperature_2m)) + '°');
+  put(s.querySelector('.ewt-t .etag'), condTag(c.weather_code));
+  put(s.querySelector('.ewt-r h1'), sentence());
+  const ws = warnList(), src = window.warnSource || '';
+  html(s.querySelector('.ewt-w'), ws.length ? '<b>' + esc(tr(ws[0].t)) + '</b> · ' + esc(ws[0].at === 'now' ? tr('now') : F('from {t}', { t: ws[0].at })) + (ws.length > 1 ? ' · ' + esc(F('{n} more', { n: ws.length - 1 })) : '')
+    : esc(tr('No weather warnings')) + (src ? ' · ' + esc(src) : ''));
+  const b = s.querySelectorAll('.ewt-stats .big');
+  put(b[0], Math.round(cU(c.apparent_temperature)) + '°');
+  put(b[1], Math.round(cU(d.temperature_2m_max[0])) + '° / ' + Math.round(cU(d.temperature_2m_min[0])) + '°');
+  put(b[2], [Math.round(wU(c.wind_speed_10m)) + ' ' + WUN(), comp(c.wind_direction_10m)].filter(Boolean).join(' '));
+  put(b[3], Math.round(c.relative_humidity_2m) + '%');
+  const up = getUpcoming24h().slice(1, 9);
+  let h = '<span class="elab">' + esc(tr('Next hours')) + '</span>' + up.map(it => '<span>' + (cfg.hour12 ? (+it.time.slice(11, 13) % 12 || 12) + (+it.time.slice(11, 13) < 12 ? 'a' : 'p') : it.time.slice(11, 13)) + '</span>').join('');
+  h += '<span class="s">' + esc(tr('Temp')) + '</span>' + up.map(it => '<span class="t">' + it.temp + '°</span>').join('');
+  h += '<span class="s">' + esc(tr('Rain')) + '</span>' + up.map(it => '<span' + (it.precip >= 50 ? ' class="a"' : '') + '>' + (it.precip ? it.precip + '%' : '0') + '</span>').join('');
+  html(s.querySelector('.ewt-h'), h);
+}
+function rHours(wp, force){
+  const s = wp.querySelector('.ew[data-w=hours]'), up = getUpcoming24h(); if(!up.length) return;
+  put(s.querySelector('h1'), sentence());
+  const box = s.querySelector('.ewh-svg'), W0 = box.clientWidth, H0 = box.clientHeight, key = up[0].time + '|' + W0 + 'x' + H0 + '|' + cfg.tempU + document.body.className;
+  if((force || key !== chartKey) && W0 > 50 && H0 > 50){
+    chartKey = key;
+    const n = up.length, step = W0 / n, base = H0 - 2, top = 34, lo = Math.min(...up.map(x => x.temp)), hi = Math.max(...up.map(x => x.temp)), span = Math.max(4, hi - lo);
+    const y = t => top + (hi - t) / span * (base - top - Math.max(30, H0 * .22));
+    const px = i => (i * step + step / 2).toFixed(1);
+    const bw = Math.max(4, Math.min(30, step * .62)), bars = up.map((it, i) => { const h = it.precip / 100 * (base - top) * .45; return h > .5 ? `<rect x="${(i * step + step / 2 - bw / 2).toFixed(1)}" y="${(base - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" fill="var(--e-accent)" opacity=".28"/>` : ''; }).join('');
+    const pts = up.map((it, i) => px(i) + ',' + y(it.temp).toFixed(1)).join(' ');
+    const iMin = up.findIndex(x => x.temp === lo), iMax = up.findIndex(x => x.temp === hi);
+    const mk = [0, iMin, iMax].filter((v, i, a) => a.indexOf(v) === i).map(i => `<circle cx="${px(i)}" cy="${y(up[i].temp).toFixed(1)}" r="6" fill="var(--e-paper)" stroke="var(--e-ink)" stroke-width="3"/><text x="${px(i)}" y="${(y(up[i].temp) - 16).toFixed(1)}" text-anchor="middle" font-family="Space Grotesk, Inter, sans-serif" font-size="${Math.round(Math.max(15, Math.min(22, W0 / 53)))}" font-weight="700" fill="var(--e-ink)">${up[i].temp}°</text>`).join('');
+    box.innerHTML = `<svg viewBox="0 0 ${W0} ${H0}" role="img" aria-label="${esc(sentence())}"><line x1="0" y1="${base}" x2="${W0}" y2="${base}" stroke="var(--e-rule)" stroke-width="1"/>${bars}<polyline points="${pts}" fill="none" stroke="var(--e-ink)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>${mk}</svg>`;
+    html(s.querySelector('.ewh-ax'), up.filter((_, i) => i % 3 === 0).slice(0, 8).map(it => '<span>' + esc(hh(it)) + '</span>').join(''));
+  }
+  const cells = s.querySelectorAll('.grid4 b');
+  const mx = up.reduce((a, b) => b.temp > a.temp ? b : a), mn = up.reduce((a, b) => b.temp < a.temp ? b : a);
+  put(cells[0], F('{v}° at {t}', { v: mx.temp, t: hh(mx) }));
+  put(cells[1], F('{v}° at {t}', { v: mn.temp, t: hh(mn) }));
+  const jw = up.findIndex(wetAt);
+  let rain = tr('Not expected');
+  if(jw === 0){ const je = up.findIndex(it => !wetAt(it)); rain = je > 0 ? F('Likely until {t}', { t: hh(up[je]) }) : tr('Likely all day'); }
+  else if(jw > 0) rain = F('Likely from {t}', { t: hh(up[jw]) });
+  put(cells[2], rain);
+  const most = l => { const c = {}; l.forEach(it => { const k = kind(it.code); c[k] = (c[k] || 0) + 1; }); return Object.keys(c).sort((a, b) => c[b] - c[a])[0]; };
+  const a = most(up.slice(0, 12)), b = most(up.slice(12));
+  put(cells[3], a === b || !b ? tr(KNAME[a]) : F('{a}, then {b}', { a: tr(KNAME[a]), b: tr(KNAME[b]).toLowerCase() }));
+}
+function rSky(wp, force){
+  const s = wp.querySelector('.ew[data-w=sky]'), sn = sunNow(), d = wxData.daily;
+  const secs = s.querySelectorAll('section'), sr = Date.parse(d.sunrise[0]), ss = Date.parse(d.sunset[0]);
+  const now = sn ? sn.now : Date.now();
+  put(secs[0].querySelector('h2'), now < sr ? F('Rises in {d}.', { d: durTxt(sr - now) }) : now < ss ? F('Sets in {d}.', { d: durTxt(ss - now) }) : F('Set {d} ago.', { d: durTxt(now - ss) }));
+  const sv = secs[0].querySelector('.ews-sun'), W0 = sv.clientWidth || 520, H0 = sv.clientHeight || 170, key = Math.round(now / 60000) + '|' + W0 + 'x' + H0;
+  if(force || key !== skyKey){
+    skyKey = key;
+    const x0 = 40, x2 = W0 - 40, b = H0 - 20, cy = -H0 * .24, P = t => [(1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * ((x0 + x2) / 2) + t * t * x2, (1 - t) * (1 - t) * b + 2 * (1 - t) * t * cy + t * t * b];
+    const day = now >= sr && now < ss, t = day ? (now - sr) / (ss - sr) : now < sr ? 0 : 1, [px, py] = P(t);
+    sv.setAttribute('viewBox', `0 0 ${W0} ${H0}`);
+    sv.setAttribute('aria-label', F('Sun path: rises at {a}, sets at {b}', { a: hmFmt(d.sunrise[0].slice(11, 16)), b: hmFmt(d.sunset[0].slice(11, 16)) }));
+    sv.innerHTML = `<line x1="0" y1="${b}" x2="${W0}" y2="${b}" stroke="var(--e-rule)" stroke-width="1"/><path d="M${x0} ${b} Q${(x0 + x2) / 2} ${cy} ${x2} ${b}" fill="none" stroke="var(--e-ink)" stroke-width="3"/>` +
+      (day ? `<circle cx="${x0}" cy="${b}" r="7" fill="var(--e-paper)" stroke="var(--e-ink)" stroke-width="3"/><circle cx="${x2}" cy="${b}" r="7" fill="var(--e-paper)" stroke="var(--e-ink)" stroke-width="3"/><circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="10" fill="var(--e-accent)"/>`
+        : `<circle cx="${(t ? x0 : x2)}" cy="${b}" r="7" fill="var(--e-paper)" stroke="var(--e-ink)" stroke-width="3"/><circle cx="${(t ? x2 : x0)}" cy="${b}" r="9" fill="var(--e-accent)"/>`);
+  }
+  const gold = now < ss - 3600e3 && now >= sr ? [ss - 3600e3, ss] : now < sr ? [sr, sr + 3600e3] : [sr + 86400e3, sr + 86400e3 + 3600e3];
+  const tl = ms => hmFmt(new Date(ms).toTimeString().slice(0, 5));
+  html(secs[0].querySelector('.kv'), [[tr('Sunrise'), hmFmt(d.sunrise[0].slice(11, 16))], [tr('Sunset'), hmFmt(d.sunset[0].slice(11, 16))], [tr('Daylight'), durTxt(ss - sr)], [tr('Golden hour'), tl(gold[0]) + ' – ' + tl(gold[1])]]
+    .map(r => '<span>' + esc(r[0]) + '</span><span>' + esc(r[1]) + '</span>').join(''));
+  let m; try { m = calcMoon(new Date()); } catch { return; }
+  const pct = Math.round(m.illum * 100);
+  put(secs[1].querySelector('h2'), F('{name}, {p}% lit.', { name: tr(m.phaseName), p: pct }));
+  const mk2 = pct + '|' + (m.phase < .5) + document.body.className;
+  const mv = secs[1].querySelector('.ews-moon');
+  if(mv._k !== mk2){
+    mv._k = mk2;
+    const k = m.illum, rx = Math.abs(1 - 2 * k) * 78, lit = k < .02 ? '' : k > .98 ? '<circle cx="85" cy="85" r="78" fill="var(--e-ink)"/>' : `<path d="M85 7 A78 78 0 0 1 85 163 A${rx.toFixed(1)} 78 0 0 ${k < .5 ? 0 : 1} 85 7 Z" fill="var(--e-ink)"/>`;
+    const flip = (m.phase >= .5) !== (CITY.lat < 0);
+    mv.setAttribute('aria-label', F('Moon phase: {name}, {p} percent lit', { name: tr(m.phaseName), p: pct }));
+    mv.innerHTML = `<circle cx="85" cy="85" r="78" fill="var(--e-moon)" stroke="var(--e-rule)" stroke-width="1"/><g${flip ? ' transform="translate(170 0) scale(-1 1)"' : ''}>${lit}</g>`;
+  }
+  let mt = {}; try { mt = getMoonTimes(new Date()); } catch {}
+  const dt = n => n < 1 ? tr('today') : F(Math.round(n) === 1 ? 'in {n} day' : 'in {n} days', { n: Math.round(n) });
+  html(secs[1].querySelector('.kv'), [[tr('Moonrise'), mt.rise ? tm(mt.rise) : '—'], [tr('Moonset'), mt.set ? tm(mt.set) : '—'], [tr(m.daysToFull <= m.daysToNew ? 'Full moon' : 'New moon'), dt(Math.min(m.daysToFull, m.daysToNew))], [tr('In the sky'), tr(m.alt >= 0 ? 'Above the horizon' : 'Below the horizon')]]
+    .map(r => '<span>' + esc(r[0]) + '</span><span>' + esc(r[1]) + '</span>').join(''));
+}
+function rRadar(wp){
+  const s = wp.querySelector('.ew[data-w=radar]');
+  put(s.querySelector('.ewr-pl'), (CITY.name || '').split(',')[0]);
+  const rt = ($('#rtime').textContent || '').split(' · ')[0];
+  put(s.querySelector('.ewr-side .eh'), rt || '--:--');
+  const up = getUpcoming24h(), city = (CITY.name || '').split(',')[0];
+  put(s.querySelector('.ewr-side p'), up.length && wetAt(up[0]) ? F('{w} over {p} right now.', { w: tr(WETU[isWet(kind(up[0].code)) ? kind(up[0].code) : 'rain']), p: city }) : up.slice(0, 3).some(wetAt) ? F('Dry over {p} now; rain is on the way.', { p: city }) : F('No rain over {p} right now.', { p: city }));
+  s.querySelector('.ewr-side .ebar i').style.width = $('#rfill').style.width || '0%';
+  const fr = window.pfRadar ? pfRadar.frames() : [], r = s.querySelectorAll('.ewr-rng span');
+  put(r[0], fr.length ? tm(new Date(fr[0].time * 1000)) : ''); put(r[1], fr.length ? tm(new Date(fr[fr.length - 1].time * 1000)) : '');
+  const pb = s.querySelector('[data-rp]'); put(pb, tr(window.pfRadar && pfRadar.paused() ? 'Play' : 'Pause'));
+}
+root.querySelector('[data-rp]').onclick = () => { if(window.pfRadar){ pfRadar.pause(!pfRadar.paused()); render(true); } };
+
+/* Clock */
+const FNAME = { Editorial: 'Editorial', Analog: 'Analog', Words: 'In words', Flip: 'Flip', Daylight: 'Daylight', 'Night (red)': 'Night red' };
+function clockEnter(){
+  const names = window.clockFaces ? clockFaces() : [], cur = (cfg.face | 0) % Math.max(1, names.length);
+  html(q('.eck-nav'), names.map((n, i) => '<button type="button" data-f="' + i + '"' + (i === cur ? ' class="on"' : '') + '>' + esc(FNAME[n] || n) + '</button>').join(''));
+  if(window.setClockFace) setClockFace(cur);
+}
+const faceStep = k => { const n = window.clockFaces ? clockFaces().length : 1; if(window.setClockFace){ setClockFace(((cfg.face | 0) + k + n) % n); clockEnter(); } };
+q('.eck-nav').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if(!b || !window.setClockFace) return; setClockFace(+b.dataset.f); clockEnter(); });
+
+/* Timer & alarm */
+const TI = { pick: 10 * 60, daily: true, focus: '' };
+const mmssL = s => { s = Math.max(0, Math.round(s)); const h = s / 3600 | 0, m = (s % 3600) / 60 | 0; return (h ? h + ':' + z2(m) : z2(m)) + ':' + z2(s % 60); };
+function rTimer(first){
+  const tp = pg('timer'), run = cfg.timerEnd > Date.now();
+  put(tp.querySelector('.eti-big'), mmssL(run ? (cfg.timerEnd - Date.now()) / 1000 : TI.pick));
+  tp.querySelector('.eti-pre').hidden = run;
+  tp.querySelectorAll('.eti-pre [data-m]').forEach(b => b.classList.toggle('on', +b.dataset.m * 60 === TI.pick));
+  const sb = tp.querySelector('[data-tx=start]'); put(sb, tr(run ? 'Cancel timer' : 'Start timer')); sb.classList.toggle('inv', !run);
+  const a = cfg.alarm || { time: '07:00', on: false, daily: true };
+  if(first){ tp.querySelector('.eti-al').value = a.time; TI.daily = a.daily !== false; }
+  tp.querySelectorAll('[data-r]').forEach(b => b.classList.toggle('on', (b.dataset.r === '1') === TI.daily));
+  put(tp.querySelector('.eti-note'), a.on ? F('Alarm set for {t}, {r}. It rings on the frame with a 9-minute snooze; keep the tablet plugged in.', { t: hmFmt(a.time), r: tr(a.daily ? 'every day' : 'just once') }) : tr('Rings on the frame with a 9-minute snooze. Keep the tablet plugged in.'));
+  tp.querySelector('[data-tx=off]').disabled = !a.on;
+}
+pg('timer').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  if(window.pfTools) pfTools.unlockAudio();
+  if(b.dataset.m){ TI.pick = +b.dataset.m * 60; }
+  else if(b.dataset.r){ TI.daily = b.dataset.r === '1'; }
+  else if(b.dataset.tx === 'start'){ if(cfg.timerEnd > Date.now()) cfg.timerEnd = 0; else cfg.timerEnd = Date.now() + TI.pick * 1000; store(); if(window.pfTools) pfTools.toolState(); }
+  else if(b.dataset.tx === 'save'){ const t = pg('timer').querySelector('.eti-al').value || '07:00'; cfg.alarm = { time: t, on: true, daily: TI.daily }; if(window.pfTools) pfTools.armed(); store(); if(window.pfTools) pfTools.toolState(); toast(tr('Alarm set for') + ' ' + hmFmt(t)); }
+  else if(b.dataset.tx === 'off'){ cfg.alarm = Object.assign({}, cfg.alarm, { on: false }); store(); if(window.pfTools) pfTools.toolState(); toast(tr('Alarm turned off')); }
+  rTimer();
+});
+const _show = show;
+show = function(p){ const r = _show.apply(this, arguments); if(p === 'timer'){ rTimer(true); if(TI.focus === 'alarm') setTimeout(() => { try { pg('timer').querySelector('.eti-al').focus(); } catch {} }, 100); TI.focus = ''; } return r; };
+ED.show = show;
+
+/* Calendar */
+function rCal(d){
+  const cp = pg('calendar');
+  put(cp.querySelector('.eca-n'), d.getDate());
+  put(cp.querySelector('.eca-m'), d.toLocaleDateString(LOC, { month: 'long' }).replace(/^./, c => c.toUpperCase()));
+  const nd = window.pfSeason ? pfSeason.nd() : '', hol = window.pfSeason ? pfSeason.hol(d) : '';
+  put(cp.querySelector('.eca-w'), [d.toLocaleDateString(LOC, { weekday: 'long' }).replace(/^./, c => c.toUpperCase()), hol, nd ? F('Name day: {n}', { n: nd }) : ''].filter(Boolean).join(' · '));
+  let up = '';
+  if(window.pfSeason) for(let k = 1; k <= 60 && !up; k++){ const x = new Date(d); x.setDate(x.getDate() + k); const h = pfSeason.hol(x); if(h) up = h + ' · ' + x.toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' }); }
+  const ub = cp.querySelector('.eca-up'); ub.hidden = !up; put(ub.querySelector('span:last-child'), up);
+  const r = cp.querySelector('.eca-r');
+  if(!cfg.icalUrl){ html(r, '<div class="eca-empty"><p>' + esc(tr('No calendar yet. Add a calendar link in Settings → Calendar.')) + '</p><button type="button" class="eb inv" data-go="settings" data-s="calendar">' + esc(tr('Open Settings')) + '</button></div>'); return; }
+  if(!window.pfCal) return;
+  if(pfCal.err()){ html(r, '<div class="eca-empty"><p>' + esc(tr(pfCal.err())) + '</p></div>'); return; }
+  const d0 = new Date(d); d0.setHours(0, 0, 0, 0); const ev = pfCal.ev();
+  let h = '';
+  for(let k = 0; k < 14; k++){
+    const a = new Date(d0); a.setDate(a.getDate() + k); const b = new Date(a); b.setDate(b.getDate() + 1);
+    const list = ev.filter(e => e.start < b && e.end > a && e.end > d);
+    if(!list.length && k > 1) continue;
+    const name = k === 0 ? tr('Today') : k === 1 ? tr('Tomorrow') : a.toLocaleDateString(LOC, { weekday: 'long' }).replace(/^./, c => c.toUpperCase());
+    const sub = k < 2 ? a.toLocaleDateString(LOC, { weekday: 'short', day: 'numeric', month: 'short' }) : a.toLocaleDateString(LOC, { day: 'numeric', month: 'short' });
+    h += '<div class="eca-day"><div><b>' + esc(name) + '</b><small>' + esc(sub) + '</small></div><div class="eca-evs">' +
+      (list.length ? list.map(e => '<div class="eca-ev"><i>' + esc(tr(pfCal.evTime(e))) + '</i><span>' + esc(e.title) + '</span></div>').join('') : '<div class="eca-ev no"><span>' + esc(tr('Nothing planned')) + '</span></div>') + '</div></div>';
+  }
+  html(r, h);
+}
+
+/* Photos */
+const photoTitle = ph => { const n = ph && ph.file && ph.file.name ? ph.file.name.replace(/\.[a-z0-9]+$/i, '') : ''; return !n || /^(img|dsc|pxl|dscn|dscf|p\d|photo|image|screenshot|demo)[-_ ]?\d/i.test(n) ? tr('Photo') : n.replace(/[_]+/g, ' ').replace(/\s*-\s*/g, ' – '); };
+function photoShow(){
+  const pp = pg('photos'), has = photos.length > 0;
+  pp.querySelector('.eph-empty').hidden = has; pp.querySelector('.eph-img').hidden = !has; pp.querySelector('.eph-side').hidden = !has;
+  if(has && idx < 0) window.go(1);
+  const [a, b] = pp.querySelectorAll('.eph-img img'), sh = window.curShown || [];
+  const u = window.curDisp || '', u2 = window.curDisp2 || '';
+  if(u && a.getAttribute('src') !== u){ a.classList.add('off'); const im = new Image(); im.onload = () => { a.src = u; a.classList.remove('off'); }; im.src = u; }
+  b.hidden = !(sh.length > 1 && u2); if(u2 && b.getAttribute('src') !== u2) b.src = u2;
+  rPhotoSide();
+}
+function rPhotoSide(){
+  const pp = pg('photos'), ph = window.curShown && curShown[0]; if(!ph) return;
+  const ex = ph.exif || {};
+  put(pp.querySelector('.eph-side .elab'), F('Photo {i} of {n}', { i: Math.max(1, idx + 1), n: photos.length }));
+  put(pp.querySelector('.eph-ti'), photoTitle(ph));
+  put(pp.querySelector('.eph-when'), ex.when || '');
+  const rows = [['Camera', ex.model], ['Lens', ex.lens || ex.focal], ['Aperture', ex.fnum], ['Shutter', ex.shutter], ['ISO', ex.iso]].filter(r => r[1]);
+  const kv = pp.querySelector('.eph-side .kv'); kv.hidden = !rows.length;
+  html(kv, rows.map(r => '<span style="color:var(--e-muted)">' + esc(tr(r[0])) + '</span><span>' + esc(r[1]) + '</span>').join(''));
+  const fav = pp.querySelector('[data-pa=fav]'), isF = window.pfPhoto && pfPhoto.isFav(ph);
+  fav.classList.toggle('on', !!isF); put(fav, tr(isF ? 'Favourite ★' : 'Favourite'));
+  put(pp.querySelector('[data-pa=pause]'), tr(paused ? 'Play slideshow' : 'Pause slideshow'));
+}
+document.addEventListener('pfphoto', () => { if(ED.page === 'photos') photoShow(); else if(ED.page === 'home') render(true); });
+pg('photos').addEventListener('click', e => {
+  const b = e.target.closest('[data-pa]'); if(!b) return;
+  const ph = window.curShown && curShown[0], a = b.dataset.pa;
+  if(a === 'pick') return $('#files').click();
+  if(a === 'fav' && ph && window.pfPhoto) pfPhoto.fav(ph);
+  if(a === 'hide' && ph && window.pfPhoto) pfPhoto.hide(ph);
+  if(a === 'pause'){ paused = !paused; clearTimeout(timer); if(!paused) timer = setTimeout(() => window.go(1, true), slideMs()); }
+  rPhotoSide(); stamp();
+});
+
+/* Night */
+function rNight(d){
+  const np = pg('night');
+  put(np.querySelector('.eni-t'), HH(d) + ':' + z2(d.getMinutes()));
+  const s = np.querySelectorAll('.eni-r span'), a = cfg.alarm;
+  put(s[0], dayLong(d));
+  const w = wxData && wxOn() ? Math.round(cU(wxData.current.temperature_2m)) + '° ' + condTag(wxData.current.weather_code).toLowerCase() : '';
+  put(s[1], [w, a && a.on ? tr('Alarm') + ' ' + hmFmt(a.time) : ''].filter(Boolean).join(' · '));
+}
+pg('night').addEventListener('click', () => show(ED.prev && ED.prev !== 'night' ? ED.prev : 'home'));
+
+/* ---------------------------------------------------------------- Settings */
+const DEVK = { n: 0, t: 0 };
+let DEV = false, SECT = 'screen', SQ = '';
+const SEC = [['screen', 'Screen & night'], ['photos', 'Photos'], ['music', 'Music'], ['weather', 'Weather & place'], ['calendar', 'Calendar'], ['more', 'More: language, lock, backup, updates']];
+const nightKick = () => { if(window.pfNightKick) pfNightKick(); };
+const unitsChanged = () => { weather(); document.dispatchEvent(new Event('wxupdate')); };
+const musicChanged = () => { pollFm(); refreshNav(); };
+const spReadyNow = () => /^Connected/.test(window.spStatusText ? spStatusText() : '');
+const ROWS = [
+  { s: 'screen', t: 'tog', label: 'Auto-brightness', help: () => app ? 'Follows the light in the room with the tablet’s light sensor, and dims gently at night.' : 'Dims the screen between sunset and sunrise.', get: () => (cfg.dimMode || 'off') !== 'off', set: v => { cfg.dimMode = v ? (app ? 'sensor' : 'sun') : 'off'; if(window.dimTick) dimTick(); } },
+  { s: 'screen', t: 'seg', label: 'At night', help: 'A tap shows the normal screen for a minute. Alarms still ring and music still shows.', opts: [['red', 'Red clock'], ['black', 'Black screen'], ['off', 'Normal screen']], get: () => cfg.nightMode || 'off', set: v => { cfg.nightMode = v; nightKick(); } },
+  { s: 'screen', t: 'seg', label: 'Night hours', when: () => (cfg.nightMode || 'off') !== 'off', opts: [['sun', 'Sunset to sunrise'], ['custom', 'Custom']], get: () => cfg.nightSun ? 'sun' : 'custom', set: v => { cfg.nightSun = v === 'sun'; nightKick(); } },
+  { s: 'screen', t: 'times', label: 'From – until', when: () => (cfg.nightMode || 'off') !== 'off' && !cfg.nightSun },
+  { s: 'screen', t: 'tog', label: '24-hour clock', get: () => !cfg.hour12, set: v => { cfg.hour12 = v ? 0 : 1; unitsChanged(); } },
+  { s: 'screen', t: 'tog', label: 'Larger text', get: () => +cfg.textSize > 1.05, set: v => { cfg.textSize = v ? 1.2 : (app ? 'auto' : 1); if(window.applyA11y) applyA11y(); } },
+  { s: 'screen', t: 'tog', label: 'High contrast', help: 'Darker lines and text.', get: () => !!cfg.contrast, set: v => { cfg.contrast = v; if(window.applyA11y) applyA11y(); } },
+  { s: 'screen', t: 'tog', label: 'Reduce motion', help: 'Turns off the animations, for slow tablets or if movement bothers you.', get: () => cfg.anim === false, set: v => { cfg.anim = !v; applyAnim(); } },
+  { s: 'photos', t: 'tog', big: 1, label: 'Show photos on the frame', help: 'Off: no slideshow and no Photos tab. Home uses the room for the clock, weather and agenda.', get: () => !!cfg.showPhotos, set: v => { cfg.showPhotos = v; refreshNav(); if(!v){ clearTimeout(timer); } } },
+  { s: 'photos', t: 'act', off: () => !cfg.showPhotos, label: 'Photo folder', val: () => photos.length ? F('{n} photos', { n: photos.length }) : tr('Not chosen'), btn: 'Choose…', act: () => $('#files').click() },
+  { s: 'photos', t: 'seg', off: () => !cfg.showPhotos, label: 'Time per photo', opts: [['15', '15 s'], ['30', '30 s'], ['60', '1 min'], ['300', '5 min']], get: () => String(cfg.secs || 15), set: v => { cfg.secs = +v; if(photos.length && !paused){ clearTimeout(timer); timer = setTimeout(() => window.go(1, true), slideMs()); } } },
+  { s: 'photos', t: 'act', off: () => !cfg.showPhotos, label: 'Photos saved on this tablet', help: 'So the folder doesn’t have to be chosen again after a restart.', val: () => ROWVAL.saved || '', btn: 'Remove', act: () => { $('#phclear').click(); ROWVAL.saved = tr('Removed'); } },
+  { s: 'photos', t: 'act', when: () => window.pfPhoto && pfPhoto.hiddenCount() > 0, label: 'Hidden photos', val: () => F('{n} hidden', { n: window.pfPhoto ? pfPhoto.hiddenCount() : 0 }), btn: 'Show them again', act: () => $('#phunhide').click() },
+  { s: 'music', t: 'seg', big: 1, label: 'Music source', help: 'None turns Music off everywhere.', opts: [['spotify', 'Spotify'], ['lastfm', 'Last.fm'], ['none', 'None']], get: () => cfg.musicSrc || 'lastfm', set: v => { cfg.musicSrc = v; musicChanged(); } },
+  { s: 'music', t: 'in', k: 'user', when: () => (cfg.musicSrc || 'lastfm') === 'lastfm', label: 'Last.fm username', set: v => { cfg.user = v; musicChanged(); } },
+  { s: 'music', t: 'in', k: 'key', when: () => (cfg.musicSrc || 'lastfm') === 'lastfm', label: 'Last.fm API key', help: 'A free key comes from last.fm/api/account/create.', set: v => { cfg.key = v; musicChanged(); } },
+  { s: 'music', t: 'in', k: 'spClient', when: () => cfg.musicSrc === 'spotify', label: 'Spotify Client ID', help: 'Create an app at developer.spotify.com/dashboard, choose “Web API”, and add the address below to it as a Redirect URI.', set: v => { cfg.spClient = v; } },
+  { s: 'music', t: 'info', sel: 1, when: () => cfg.musicSrc === 'spotify', label: 'Redirect URI', val: () => app ? 'photoframe://spotify' : STABLE_URL },
+  { s: 'music', t: 'act', when: () => cfg.musicSrc === 'spotify', label: 'Spotify', help: 'Play, pause and skip need Spotify Premium.', val: () => window.spStatusText ? tr(spStatusText() || 'Not connected') : '', btn: () => spReadyNow() ? 'Reconnect' : 'Connect', act: () => { $('#spclient').value = cfg.spClient || ''; store(); $('#spconnect').click(); }, btn2: () => spReadyNow() ? 'Disconnect' : '', act2: () => { $('#spdisconnect').click(); } },
+  { s: 'music', t: 'tog', when: musicOn, label: 'Show the beat', help: 'Four small bars on the Now Playing screen keep time with the song. The tempo comes from Deezer; with Spotify, the song’s position is used too.', get: () => cfg.beatMode !== 'off', set: v => { cfg.beatMode = v ? 'on' : 'off'; } },
+  { s: 'weather', t: 'tog', big: 1, label: 'Show weather', help: 'Off: no Weather tab. Sunrise and sunset still set the night hours and the Auto appearance.', get: () => wxOn(), set: v => { cfg.showWeather = v; refreshNav(); } },
+  { s: 'weather', t: 'city', label: 'Location' },
+  { s: 'weather', t: 'seg', label: 'Temperature', help: 'Wind speed follows: km/h with °C, mph with °F.', opts: [['c', '°C'], ['f', '°F']], get: () => cfg.tempU || 'c', set: v => { cfg.tempU = v; cfg.windU = v === 'f' ? 'mph' : 'kmh'; unitsChanged(); } },
+  { s: 'calendar', t: 'tog', big: 1, label: 'Show calendar', help: 'Your events on Home and on the Calendar screen.', get: () => cfg.showCal !== false, set: v => { cfg.showCal = v; refreshNav(); } },
+  { s: 'calendar', t: 'in', k: 'icalUrl', wide: 1, label: 'Calendar link (iCal / .ics)', help: 'Google Calendar: Settings → your calendar → “Secret address in iCal format”. iCloud: share the calendar as a public calendar and copy the link.', set: v => { cfg.icalUrl = v; if(window.pfCal) pfCal.load(); refreshNav(); } },
+  { s: 'calendar', t: 'info', when: () => !!cfg.icalUrl, label: 'Status', val: () => window.pfCal ? (pfCal.err() ? tr(pfCal.err()) : F('{n} events in the next two weeks', { n: pfCal.ev().length })) : '' },
+  { s: 'more', t: 'seg', label: 'Language', opts: [['en', 'English'], ['hu', 'Magyar']], get: () => LANG, set: v => { setLang(v); } },
+  { s: 'more', t: 'act', label: 'Lock Settings with a PIN', help: 'Asks for a 4-digit PIN before Settings or setup open. A simple lock for children and guests, not real security.', val: () => tr(cfg.pinHash ? 'On' : 'Off'), btn: () => cfg.pinHash ? 'Change PIN' : 'Set a PIN', act: () => $('#pinset').click(), btn2: () => cfg.pinHash ? 'Remove' : '', act2: () => $('#pinoff').click() },
+  { s: 'more', t: 'act', label: 'Backup', help: 'Saves your settings to move them to another device. Photos aren’t included, and Spotify has to be connected again.', val: () => $('#bkres').textContent, btn: 'Save file', act: () => $('#bksave').click(), btn2: 'Copy as code', act2: () => $('#bkcopy').click(), btn3: 'Restore…', act3: () => window.openRestore && openRestore() },
+  { s: 'more', t: 'tog', label: 'Get beta updates', help: 'New versions arrive here first and may have bugs.', get: () => cfg.channel === 'beta', set: v => { cfg.channel = v ? 'beta' : 'stable'; store(); toast(tr(v ? 'Switching to beta updates…' : 'Switching back to normal updates…')); setTimeout(() => location.reload(), 1200); } },
+  { s: 'more', t: 'act', when: () => app, label: 'Android app', val: () => [$('#appver').textContent, $('#appupdres').textContent].filter(Boolean).join(' · '), btn: 'Check for updates', act: () => $('#appupd').click() },
+  { s: 'more', t: 'act', when: () => app, label: 'Start when the tablet turns on', val: () => $('#appbootres').textContent, btn: 'Allow', act: () => $('#appboot').click() },
+  { s: 'more', t: 'act', when: () => !app, label: 'Full screen', btn: 'Full screen', act: () => fs() },
+  { s: 'more', t: 'act', label: 'Setup', help: 'Walks through language, place, what to show, music and night again.', btn: 'Run setup again', act: () => go('setup') },
+  { s: 'more', t: 'act', label: 'Report a problem', help: 'Opens a ready-to-send bug report on GitHub. Keys, logins and your location are left out.', btn: 'Report…', act: () => $('#repbtn').click() },
+  { s: 'more', t: 'info', about: 1, label: 'About', help: 'Weather: Open-Meteo.com · Lyrics: LRCLIB · Radar: RainViewer, map © OpenStreetMap contributors · Tempo: Deezer', val: () => 'Photo frame v' + (window.WEB_VERSION || '') + (window.FRAME_CHANNEL === 'beta' ? ' · beta' : '') },
+  { s: 'more', t: 'tog', when: () => DEV, label: 'Debug mode', help: 'Shows technical details on every screen.', get: () => !!cfg.debug, set: v => { cfg.debug = v; if(window.pfDebug) pfDebug(); } },
+  { s: 'more', t: 'tog', when: () => DEV, label: 'Include keys in backups', help: 'API keys, usernames and the calendar link. Don’t share such a backup.', get: () => $('#bkkeys').checked, set: v => { $('#bkkeys').checked = v; } }
+];
+const ROWVAL = {};
+function rowHtml(r, i){
+  if(r.when && !r.when()) return '';
+  const off = r.off && r.off(), lab = '<span class="esr-t"><b>' + esc(tr(r.label)) + '</b>' + (r.help ? '<small>' + esc(tr(typeof r.help === 'function' ? r.help() : r.help)) + '</small>' : '') + '</span>';
+  const cls = 'esr' + (r.big ? ' big' : '') + (off ? ' off' : '');
+  const B = (k, t) => { const s = typeof t === 'function' ? t() : t; return s ? '<button type="button" class="eb" data-ra="' + k + '">' + esc(tr(s)) + '</button>' : ''; };
+  if(r.t === 'tog') return '<label class="' + cls + '" data-i="' + i + '">' + lab + '<input type="checkbox" class="eck" data-rt' + (r.get() ? ' checked' : '') + (off ? ' disabled' : '') + '></label>';
+  if(r.t === 'seg') return '<div class="' + cls + (r.opts.length > 2 || r.big ? ' col' : '') + '" data-i="' + i + '">' + lab + '<div class="eseg">' + r.opts.map(o => '<button type="button" data-rv="' + esc(o[0]) + '"' + (r.get() === o[0] ? ' class="on"' : '') + '>' + esc(tr(o[1])) + '</button>').join('') + '</div></div>';
+  if(r.t === 'in') return '<div class="' + cls + ' col" data-i="' + i + '">' + lab + '<input class="ein" data-ri value="' + esc(cfg[r.k] || '') + '" autocomplete="off" autocapitalize="off" spellcheck="false"></div>';
+  if(r.t === 'times') return '<div class="' + cls + '" data-i="' + i + '">' + lab + '<span class="esr-in"><input class="ein" type="time" data-tf value="' + esc(cfg.nightFrom || '22:30') + '"><span>–</span><input class="ein" type="time" data-tt value="' + esc(cfg.nightTo || '07:00') + '"></span></div>';
+  if(r.t === 'city') return '<div class="' + cls + ' col" data-i="' + i + '"><span class="esr-t"><b>' + esc(tr(r.label)) + '</b><small data-cc>' + esc(CITY.name || '') + '</small></span><span class="esr-in"><input class="ein" data-cs placeholder="' + esc(tr('Search for a city')) + '" autocomplete="off"><button type="button" class="eb" data-geo>' + esc(tr('Use my location')) + '</button></span><div class="esr-res" data-cr></div></div>';
+  if(r.t === 'info') return '<div class="' + cls + '" data-i="' + i + '"' + (r.about ? ' data-about' : '') + '>' + lab + '<span class="esr-v"><span class="val"' + (r.sel ? ' style="user-select:all;-webkit-user-select:all"' : '') + ' data-rvl>' + esc(r.val()) + '</span></span></div>';
+  return '<div class="' + cls + '" data-i="' + i + '">' + lab + '<span class="esr-v"><span class="val" data-rvl>' + esc(r.val ? r.val() : '') + '</span>' + B(1, r.btn) + B(2, r.btn2) + B(3, r.btn3) + '</span></div>';
+}
+function setRender(){
+  const sp = pg('settings');
+  html(sp.querySelector('.ese-nav'), SEC.map((s, i) => '<button type="button" data-sec="' + s[0] + '"' + (s[0] === SECT && !SQ ? ' class="on"' : '') + '><span>' + (s[0] === 'more' ? '··' : z2(i + 1)) + '</span>' + esc(tr(s[1])) + '</button>').join(''));
+  sp.querySelectorAll('[data-ap] [data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === cfg.appearance));
+  const r = sp.querySelector('.ese-r'); let h;
+  if(SQ){
+    const ql = SQ.toLowerCase();
+    const hit = ROWS.map((x, i) => [x, i]).filter(([x]) => (!x.when || x.when()) && (tr(x.label) + ' ' + (typeof x.help === 'function' ? x.help() : x.help ? tr(x.help) : '') + ' ' + x.label).toLowerCase().includes(ql));
+    h = '<h1>' + esc(F('Results for “{q}”', { q: SQ })) + '</h1>';
+    if(!hit.length) h += '<p class="ese-note">' + esc(tr('No settings match.')) + '</p>';
+    let last = '';
+    hit.forEach(([x, i]) => { if(x.s !== last){ last = x.s; h += '<div class="ese-hit">' + esc(tr(SEC.find(s => s[0] === x.s)[1])) + '</div>'; } h += '<div class="ese-rows">' + rowHtml(x, i) + '</div>'; });
+  } else {
+    const title = SECT === 'more' ? 'More' : SEC.find(s => s[0] === SECT)[1];
+    h = '<h1>' + esc(tr(title)) + '</h1><div class="ese-rows">' + ROWS.map((x, i) => x.s === SECT ? rowHtml(x, i) : '').join('') + '</div>';
+    if(SECT === 'photos' && !cfg.showPhotos) h += '<p class="ese-note">' + esc(tr('These come back when photos are turned on.')) + '</p>';
+  }
+  const top = r.scrollTop; r.innerHTML = h; r.scrollTop = top;
+}
+function setLive(){
+  pg('settings').querySelectorAll('[data-i]').forEach(e => { const r = ROWS[+e.dataset.i], v = e.querySelector('[data-rvl]'); if(r && r.val && v) put(v, r.val()); });
+}
+function setOpen(){ SQ = ''; const s = pg('settings').querySelector('[data-ss]'); s.value = ''; if(window.pfAppCard) pfAppCard(); setRender(); }
+const sp = pg('settings');
+sp.querySelector('.ese-nav').addEventListener('click', e => { const b = e.target.closest('[data-sec]'); if(!b) return; SECT = b.dataset.sec; SQ = ''; sp.querySelector('[data-ss]').value = ''; sp.querySelector('.ese-r').scrollTop = 0; setRender(); });
+sp.querySelector('[data-ss]').addEventListener('input', e => { SQ = e.target.value.trim(); setRender(); });
+sp.querySelector('[data-ap]').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if(!b) return; cfg.appearance = b.dataset.v; store(); theme(); setRender(); });
+const rowOf = e => { const w = e.target.closest('[data-i]'); return w ? ROWS[+w.dataset.i] : null; };
+sp.addEventListener('change', e => {
+  const r = rowOf(e); if(!r) return;
+  if(e.target.matches('[data-rt]')){ r.set(e.target.checked); store(); setRender(); }
+  else if(e.target.matches('[data-ri]')){ r.set(e.target.value.trim()); store(); }
+  else if(e.target.matches('[data-tf],[data-tt]')){ cfg[e.target.matches('[data-tf]') ? 'nightFrom' : 'nightTo'] = e.target.value || (e.target.matches('[data-tf]') ? '22:30' : '07:00'); store(); nightKick(); }
+});
+sp.addEventListener('click', e => {
+  const about = e.target.closest('[data-about]');
+  if(about){ const t = Date.now(); DEVK.n = t - DEVK.t < 1500 ? DEVK.n + 1 : 1; DEVK.t = t; if(DEVK.n >= 7 && !DEV){ DEV = true; toast(tr('Developer settings are shown below.')); setRender(); } return; }
+  const r = rowOf(e); if(!r) return;
+  const sv = e.target.closest('[data-rv]'); if(sv){ r.set(sv.dataset.rv); store(); setRender(); return; }
+  const ra = e.target.closest('[data-ra]'); if(ra){ const k = ra.dataset.ra; (k === '1' ? r.act : k === '2' ? r.act2 : r.act3)(); store(); setTimeout(setRender, 400); setTimeout(setLive, 1500); return; }
+  if(e.target.closest('[data-geo]')) geoLocate(sp.querySelector('[data-cr]'), p => pickCity(p));
+});
+let geoT = 0;
+sp.addEventListener('input', e => { if(e.target.matches('[data-cs]')) citySearch(e.target.value, sp.querySelector('[data-cr]'), p => pickCity(p)); });
+function pickCity(p){
+  Object.assign(CITY, p); cfg.city = Object.assign({}, p); store();
+  weather(); document.dispatchEvent(new Event('placechange'));
+  const c = sp.querySelector('[data-cc]'); if(c) c.textContent = p.name;
+  toast(F('Location: {p}', { p: p.name }));
+}
+function citySearch(v, box, done){
+  clearTimeout(geoT); const qq = v.trim();
+  if(qq.length < 2){ box.innerHTML = ''; return; }
+  geoT = setTimeout(async () => {
+    try {
+      const j = await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=6&language=' + LANG + '&name=' + encodeURIComponent(qq))).json();
+      box.innerHTML = '';
+      (j.results || []).forEach(p => {
+        const b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-nt', '');
+        b.textContent = [p.name, p.admin1, p.country].filter(Boolean).join(', ');
+        b.onclick = () => { box.innerHTML = ''; done({ name: [p.name, p.country].filter(Boolean).join(', '), lat: p.latitude, lon: p.longitude, cc: String(p.country_code || '').toUpperCase() }); };
+        box.appendChild(b);
+      });
+      if(!box.children.length) box.textContent = tr('No matches found.');
+    } catch { box.textContent = tr('Search failed. Check your connection.'); }
+  }, 350);
+}
+function geoLocate(box, done){
+  if(!navigator.geolocation){ box.textContent = tr('Location is not available here. Search for your city instead.'); return; }
+  box.textContent = tr('Finding your location…');
+  navigator.geolocation.getCurrentPosition(async pos => {
+    const lat = +pos.coords.latitude.toFixed(4), lon = +pos.coords.longitude.toFixed(4);
+    let name = tr('My location'), cc = '';
+    try {
+      const j = await (await fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=' + lat + '&longitude=' + lon + '&localityLanguage=' + LANG)).json();
+      const place = j.city || j.locality || j.principalSubdivision || '';
+      if(place) name = [place, j.countryName].filter(Boolean).join(', ');
+      cc = String(j.countryCode || '').toUpperCase();
+    } catch {}
+    box.innerHTML = ''; done({ name, lat, lon, cc });
+  }, () => { box.textContent = tr('Location access was refused or failed. Search for your city instead.'); }, { timeout: 15000, maximumAge: 600000 });
+}
+
+/* ---------------------------------------------------------------- setup (first run, or "Run setup again") */
+const SU = { n: 0, S: {}, city: false };
+const STEPS = ['Welcome', 'Place', 'What to show', 'Music', 'Night', 'Done'];
+const sb = pg('setup').querySelector('.esu');
+function setupOpen(i){
+  const c = cfg;
+  if(ED.page !== 'setup') SU.S = { lang: LANG, appearance: c.appearance || 'auto', showWeather: c.showWeather !== false, showMusic: (c.musicSrc || 'lastfm') !== 'none', showCal: c.setup ? !!c.icalUrl && c.showCal !== false : false,
+    showPhotos: !!c.showPhotos, musicSrc: c.musicSrc && c.musicSrc !== 'none' ? c.musicSrc : 'lastfm', user: c.user || '', key: c.key || '', spClient: c.spClient || '', icalUrl: c.icalUrl || '',
+    nightMode: c.nightMode || (c.setup ? 'off' : 'red'), nightSun: !!c.nightSun, nightFrom: c.nightFrom || '22:30', nightTo: c.nightTo || '07:00', bright: c.setup ? (c.dimMode || 'off') !== 'off' : true,
+    tempU: c.tempU, hour12: c.hour12, _u: !!c.tempU };
+  SU.city = !!c.city;
+  SU.n = Math.max(0, Math.min(5, i | 0));
+  show('setup');
+  suRender();
+}
+function suCommit(done){
+  const S = SU.S;
+  if(SU.city) cfg.city = { name: CITY.name, lat: CITY.lat, lon: CITY.lon, cc: CITY.cc || '' };
+  Object.assign(cfg, { appearance: S.appearance, showWeather: S.showWeather, showPhotos: S.showPhotos, showCal: S.showCal, user: S.user.trim(), key: S.key.trim(), spClient: S.spClient.trim(), icalUrl: S.icalUrl.trim(),
+    nightMode: S.nightMode, nightSun: S.nightSun, nightFrom: S.nightFrom, nightTo: S.nightTo, dimMode: S.bright ? (app ? 'sensor' : 'sun') : 'off', lang: LANG });
+  cfg.musicSrc = S.showMusic ? S.musicSrc : 'none';
+  if(S.tempU){ cfg.tempU = S.tempU; cfg.windU = S.tempU === 'f' ? 'mph' : 'kmh'; cfg.hour12 = S.hour12 ? 1 : 0; }
+  if(done) cfg.setup = 1;
+  store();
+}
+function suFinish(){
+  suCommit(true);
+  normalise(); theme();
+  weather(); pollFm(); if(window.pfCal) pfCal.load(); if(window.dimTick) dimTick(); nightKick();
+  document.dispatchEvent(new Event('cfgchange')); document.dispatchEvent(new Event('placechange'));
+  refreshNav();
+  if(cfg.showPhotos && photos.length){ clearTimeout(timer); window.go(1); }
+  show('home');
+}
+const chk = (id, on, dis) => '<input type="checkbox" class="eck" data-sk="' + id + '"' + (on ? ' checked' : '') + (dis ? ' disabled' : '') + '>';
+const seg = (k, opts, v) => '<div class="eseg" data-sg="' + k + '">' + opts.map(o => '<button type="button" data-v="' + o[0] + '"' + (String(v) === o[0] ? ' class="on"' : '') + '>' + esc(tr(o[1])) + '</button>').join('') + '</div>';
+const row = (label, help, ctl) => '<label class="esu-row"><span class="esr-t"><b>' + esc(tr(label)) + '</b>' + (help ? '<small>' + esc(tr(help)) + '</small>' : '') + '</span>' + ctl + '</label>';
+function suRender(){
+  const S = SU.S, n = SU.n;
+  let h = '<ol class="esu-rail" aria-label="Setup steps">' + STEPS.map((s, i) => '<li class="' + (i === n ? 'on' : i < n ? 'done' : '') + '"><span>' + z2(i + 1) + '</span>' + esc(tr(s)) + '</li>').join('') + '</ol>';
+  const nav = (next, back = true) => '<div class="esu-nav' + (back ? '' : ' one') + '">' + (back ? '<button type="button" class="eb" data-sn="back">' + esc(tr('Back')) + '</button>' : '') + '<button type="button" class="eb acc" data-sn="next">' + esc(tr(next)) + '</button></div>';
+  h += '<div class="esu-s on">';
+  if(n === 0){
+    h += '<div class="esu-a"><h1 class="xl" data-nt>Welcome.</h1><span class="alt" data-nt>Üdvözlünk.</span><p>' + esc(tr('A clock, the weather, your music and your calendar on one calm screen. Setup takes about two minutes, and everything can be changed later.')) + '</p><button type="button" class="esu-link" data-sx="restore" style="margin-top:auto">' + esc(tr('Restore settings from a backup')) + '</button></div>';
+    h += '<div class="esu-b"><span class="elab" data-nt>Language · Nyelv</span>' + [['en', 'English', 'EN'], ['hu', 'Magyar', 'HU']].map(l => '<button type="button" class="esu-lang' + (LANG === l[0] ? ' on' : '') + '" data-lang="' + l[0] + '" data-nt><b>' + l[1] + '</b><span>' + l[2] + '</span></button>').join('') +
+      '<span class="elab" style="margin-top:calc(18*var(--u))">' + esc(tr('Appearance')) + '</span>' + seg('appearance', [['light', 'Light'], ['dark', 'Dark'], ['auto', 'Auto']], S.appearance) + '<small class="mut" style="color:var(--e-muted)">' + esc(tr('Auto: dark from sunset to sunrise.')) + '</small>' + nav('Continue', false) + '</div>';
+  } else if(n === 1){
+    h += '<div class="esu-a"><h1>' + esc(tr('Where is the frame?')) + '</h1><p>' + esc(tr('Your town sets the weather, sunrise and sunset, holidays and name days.')) + '</p><span class="esr-in"><input class="ein" data-cs placeholder="' + esc(tr('Search for a city')) + '" autocomplete="off"><button type="button" class="eb" data-geo>' + esc(tr('Use my location')) + '</button></span><div class="esr-res" data-cr></div><span class="esu-hint" data-hint></span></div>';
+    h += '<div class="esu-b"><span class="elab">' + esc(tr('Selected')) + '</span><span class="eh" style="font-size:calc(40*var(--et));font-weight:700" data-nt>' + esc(SU.city ? CITY.name : '—') + '</span>' +
+      (S.tempU ? '<span class="elab" style="margin-top:calc(14*var(--u))">' + esc(tr('Units')) + '</span>' + seg('tempU', [['c', '°C'], ['f', '°F']], S.tempU) + seg('hour12', [['0', '24-hour · 18:30'], ['1', '12-hour · 6:30 PM']], S.hour12 ? '1' : '0') : '') + nav('Continue') + '</div>';
+  } else if(n === 2){
+    const items = [['clock', 'Clock', 'Always shown.', true, true], ['showWeather', 'Weather', 'Forecast, sun and moon, rain radar.', S.showWeather], ['showMusic', 'Music', 'What you play on Last.fm or Spotify.', S.showMusic], ['showCal', 'Calendar', 'Your events from a calendar link.', S.showCal], ['showPhotos', 'Photos', 'A slideshow of your pictures. Off by default.', S.showPhotos]];
+    h += '<div class="esu-a"><h1>' + esc(tr('What should the frame show?')) + '</h1>';
+    items.forEach(it => {
+      h += row(it[1], it[2], chk(it[0], it[3], it[4]));
+      if(it[0] === 'showCal' && S.showCal) h += '<div class="esu-sub"><input class="ein" data-si="icalUrl" placeholder="' + esc(tr('Calendar link (iCal / .ics)')) + '" value="' + esc(S.icalUrl) + '" autocomplete="off" autocapitalize="off" spellcheck="false"><small style="color:var(--e-muted)">' + esc(tr('Google Calendar: Settings → your calendar → “Secret address in iCal format”.')) + '</small></div>';
+      if(it[0] === 'showPhotos' && S.showPhotos) h += '<div class="esu-sub" style="flex-direction:row;align-items:center;gap:1em"><button type="button" class="eb" data-sx="pick">' + esc(tr('Choose photos…')) + '</button><span data-nt>' + esc(photos.length ? F('{n} photos ready', { n: photos.length }) : '') + '</span></div>';
+    });
+    const cols = [S.showWeather && 'Hours', S.showMusic && 'Music', S.showCal && 'Agenda', S.showPhotos ? 'Photo' : 'Today'].filter(Boolean);
+    h += '</div><div class="esu-b"><span class="elab">' + esc(tr('Your Home screen')) + '</span><div class="esu-prev" role="img" aria-label="' + esc(tr('Preview of the Home screen layout')) + '"><i></i><div class="r1"><b>' + HH(new Date()) + ':' + z2(new Date().getMinutes()) + '</b><span>' + (S.showWeather && wxData ? Math.round(cU(wxData.current.temperature_2m)) + '°' : '') + '</span></div><div class="r2" style="--n:' + cols.length + '">' + cols.map(c => '<span>' + esc(tr(c)) + '</span>').join('') + '</div></div>' +
+      '<p class="mut">' + esc(tr(S.showPhotos ? 'The fourth column shows the photo on the wall. Photos can be turned off any time in Settings → Photos.' : 'With photos off, the fourth column shows sunrise, sunset, the alarm and the moon instead of a picture. Photos can be turned on any time in Settings → Photos.')) + '</p>' + nav('Continue') + '</div>';
+  } else if(n === 3){
+    h += '<div class="esu-a"><h1>' + esc(tr('Where does your music come from?')) + '</h1>';
+    if(!S.showMusic) h += '<p>' + esc(tr('Music is off. You can turn it on later in Settings → Music.')) + '</p>';
+    else {
+      h += seg('musicSrc', [['lastfm', 'Last.fm'], ['spotify', 'Spotify']], S.musicSrc);
+      if(S.musicSrc === 'lastfm') h += '<p class="mut">' + esc(tr('Last.fm shows what you play in any app or on any device. A free key comes from last.fm/api/account/create.')) + '</p><input class="ein" data-si="user" placeholder="' + esc(tr('Last.fm username')) + '" value="' + esc(S.user) + '" autocomplete="off" autocapitalize="off"><input class="ein" data-si="key" placeholder="' + esc(tr('Last.fm API key')) + '" value="' + esc(S.key) + '" autocomplete="off" autocapitalize="off" spellcheck="false">';
+      else h += '<p class="mut">' + esc(tr('Spotify adds play, pause and skip, and shows how much of the song is left. Create an app at developer.spotify.com/dashboard, choose “Web API”, add the Redirect URI below, then paste its Client ID here.')) + '</p><input class="ein" data-si="spClient" placeholder="' + esc(tr('Spotify Client ID')) + '" value="' + esc(S.spClient) + '" autocomplete="off" autocapitalize="off" spellcheck="false"><input class="ein" readonly value="' + esc(app ? 'photoframe://spotify' : STABLE_URL) + '"><span class="esr-in"><button type="button" class="eb" data-sx="spotify">' + esc(tr(spReadyNow() ? 'Reconnect Spotify' : 'Connect Spotify')) + '</button><span data-nt style="color:var(--e-muted)">' + esc(window.spStatusText ? tr(spStatusText()) : '') + '</span></span>';
+    }
+    h += '</div><div class="esu-b">' + (S.showMusic ? row('Show the beat', 'Four small bars keep time with the song.', chk('beat', cfg.beatMode !== 'off')) : '') + nav('Continue') + '</div>';
+  } else if(n === 4){
+    h += '<div class="esu-a"><h1>' + esc(tr('And at night?')) + '</h1><span class="elab">' + esc(tr('At night')) + '</span>' + seg('nightMode', [['red', 'Red clock'], ['black', 'Black screen'], ['off', 'Normal screen']], S.nightMode);
+    if(S.nightMode !== 'off'){
+      h += '<span class="elab" style="margin-top:calc(10*var(--u))">' + esc(tr('Night hours')) + '</span>' + seg('nightSun', [['1', 'Sunset to sunrise'], ['0', 'Custom']], S.nightSun ? '1' : '0');
+      if(!S.nightSun) h += '<span class="esr-in"><input class="ein" type="time" data-si="nightFrom" value="' + esc(S.nightFrom) + '"><span>–</span><input class="ein" type="time" data-si="nightTo" value="' + esc(S.nightTo) + '"></span>';
+    }
+    h += '<p class="mut">' + esc(tr('A tap shows the normal screen for a minute. Alarms still ring.')) + '</p></div><div class="esu-b">' + row('Auto-brightness', app ? 'Follows the light in the room with the tablet’s light sensor.' : 'Dims the screen between sunset and sunrise.', chk('bright', S.bright)) + nav('Continue') + '</div>';
+  } else {
+    const rows = [['Place', SU.city ? CITY.name : ''], ['Shows', ['Clock', S.showWeather && 'Weather', S.showMusic && 'Music', S.showCal && 'Calendar', S.showPhotos && 'Photos'].filter(Boolean).map(tr).join(', ')],
+      ['Music', S.showMusic ? (S.musicSrc === 'spotify' ? 'Spotify' : 'Last.fm') : tr('Off')], ['At night', tr({ red: 'Red clock', black: 'Black screen', off: 'Normal screen' }[S.nightMode])], ['Appearance', tr({ light: 'Light', dark: 'Dark', auto: 'Auto' }[S.appearance])]];
+    h += '<div class="esu-a"><h1 class="xl">' + esc(tr('All set.')) + '</h1><p>' + esc(tr('Tap a name at the top to move between screens. Everything you chose can be changed in Settings, the icon on the right.')) + '</p></div>';
+    h += '<div class="esu-b"><div class="esu-sum">' + rows.filter(r => r[1]).map(r => '<div><span>' + esc(tr(r[0])) + '</span><b data-nt>' + esc(r[1]) + '</b></div>').join('') + '</div>' + nav('Start') + '</div>';
+  }
+  h += '</div>';
+  sb.innerHTML = h;
+}
+sb.addEventListener('click', e => {
+  const S = SU.S;
+  const lg = e.target.closest('[data-lang]'); if(lg){ setLang(lg.dataset.lang); S.lang = LANG; suRender(); return; }
+  const sg = e.target.closest('[data-sg] [data-v]');
+  if(sg){
+    const k = sg.parentNode.dataset.sg, v = sg.dataset.v;
+    if(k === 'nightSun') S.nightSun = v === '1'; else if(k === 'hour12') S.hour12 = v === '1' ? 1 : 0; else S[k] = v;
+    if(k === 'tempU' || k === 'hour12') S._u = true;
+    if(k === 'appearance'){ cfg.appearance = v; theme(); }
+    suRender(); return;
+  }
+  const x = e.target.closest('[data-sx]');
+  if(x){
+    const a = x.dataset.sx;
+    if(a === 'restore' && window.openRestore) openRestore();
+    if(a === 'pick') $('#files').click();
+    if(a === 'spotify'){ suCommit(false); try { localStorage.setItem('pf-su-resume', JSON.stringify(3)); } catch {} $('#spclient').value = S.spClient.trim(); $('#spconnect').click(); }
+    return;
+  }
+  if(e.target.closest('[data-geo]')){ geoLocate(sb.querySelector('[data-cr]'), suCity); return; }
+  const nv = e.target.closest('[data-sn]');
+  if(nv){
+    if(nv.dataset.sn === 'back'){ SU.n = Math.max(0, SU.n - 1); suRender(); return; }
+    if(SU.n === 1 && !SU.city){ put(sb.querySelector('[data-hint]'), tr('Choose a city to continue.')); sb.querySelector('[data-cs]').focus(); return; }
+    if(SU.n === 5) return suFinish();
+    SU.n++; suRender();
+  }
+});
+sb.addEventListener('change', e => {
+  const S = SU.S, t = e.target;
+  if(t.matches('[data-sk]')){ const k = t.dataset.sk; if(k === 'beat'){ cfg.beatMode = t.checked ? 'on' : 'off'; store(); } else if(k === 'bright') S.bright = t.checked; else if(k !== 'clock') S[k] = t.checked; suRender(); }
+  if(t.matches('[data-si]')) S[t.dataset.si] = t.value;
+});
+sb.addEventListener('input', e => {
+  if(e.target.matches('[data-cs]')) citySearch(e.target.value, sb.querySelector('[data-cr]'), suCity);
+  if(e.target.matches('[data-si]')) SU.S[e.target.dataset.si] = e.target.value;
+});
+function suCity(p){
+  Object.assign(CITY, p); SU.city = true;
+  const S = SU.S;
+  if(!S._u && window.unitDefaults){ const u = unitDefaults(p.cc); S.tempU = u.tempU; S.hour12 = u.hour12; }
+  else if(!S.tempU){ S.tempU = 'c'; S.hour12 = 0; }
+  weather(); if(window.countryOf) countryOf();
+  suRender();
+}
+$('#files').addEventListener('change', () => setTimeout(() => { if(ED.page === 'setup' && SU.n === 2) suRender(); if(ED.page === 'settings') setRender(); }, 600));
+
+/* ---------------------------------------------------------------- start */
+refreshNav();
+if(!cfg.setup) setupOpen(0);
+else show('home');
+/* language changes redraw the pages */
+const _sl = setLang; setLang = function(){ const r = _sl.apply(this, arguments); render(true); if(ED.page === 'settings') setRender(); if(ED.page === 'setup') suRender(); if(ED.page === 'clock') clockEnter(); return r; };
 })();
 </script>
 </body>
